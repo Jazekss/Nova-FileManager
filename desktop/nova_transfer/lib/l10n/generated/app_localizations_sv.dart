@@ -348,4 +348,35 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get pickTab => 'Dubbelklicka på en flik för att byta namn';
+
+  @override
+  String get downloadFolder => 'Mapp för mottagna filer';
+
+  @override
+  String get askEveryTime => 'Fråga varje gång';
+
+  @override
+  String get installOnPhone => 'Installera APK på telefonen';
+
+  @override
+  String get installPhoneOffline =>
+      'Telefonen är inte ansluten — öppna Nova på telefonen först.';
+
+  @override
+  String installSent(String name) {
+    return '$name skickad — bekräfta installationen på telefonen.';
+  }
+
+  @override
+  String installFetched(String name) {
+    return 'Telefonen tog emot $name';
+  }
+
+  @override
+  String receivedFile(String path) {
+    return 'Mottaget från telefonen: $path';
+  }
+
+  @override
+  String get showInFolder => 'Visa i mapp';
 }

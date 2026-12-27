@@ -69,8 +69,38 @@ class AppsHelper(private val activity: Activity) {
     /// folders left behind by apps that are gone.
     fun allPackages(): List<String> = installed().map { it.packageName }
 
+    /// Totals over every app of this user, system apps included:
+    /// {app, data (without cache), cache}; null without Usage access.
+    fun totals(): Map<String, Long>? {
+        if (!hasUsageAccess()) return null
+        return try {
+            val ssm = activity.getSystemService(Context.STORAGE_STATS_SERVICE)
+                as StorageStatsManager
+            // Per UID, not queryStatsForUser(): that one also counts the
+            // user's own photos and videos as "data". Apps sharing a UID
+            // are counted once. Our own data includes the recycle bin.
+            var app = 0L
+            var data = 0L
+            var cache = 0L
+            for (uid in installed().map { it.uid }.toSet()) {
+                try {
+                    val st = ssm.queryStatsForUid(StorageManager.UUID_DEFAULT, uid)
+                    app += st.appBytes
+                    // dataBytes already contains the cache.
+                    data += (st.dataBytes - st.cacheBytes).coerceAtLeast(0)
+                    cache += st.cacheBytes
+                } catch (_: Exception) {
+                }
+            }
+            mapOf("app" to app, "data" to data, "cache" to cache)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     /// User-installed apps with version, sizes and last-used time.
-    fun userApps(): List<Map<String, Any?>> {
+    /// [system] adds system apps too (they hold cache as well).
+    fun userApps(system: Boolean = false): List<Map<String, Any?>> {
         val usage = hasUsageAccess()
         val lastUsed = mutableMapOf<String, Long>()
         if (usage) {
@@ -89,7 +119,7 @@ class AppsHelper(private val activity: Activity) {
         }
         val out = mutableListOf<Map<String, Any?>>()
         for (ai in installed()) {
-            if (ai.flags and ApplicationInfo.FLAG_SYSTEM != 0) continue
+            if (!system && ai.flags and ApplicationInfo.FLAG_SYSTEM != 0) continue
             if (ai.packageName == activity.packageName) continue
             val info = try {
                 if (Build.VERSION.SDK_INT >= 33) {
@@ -184,6 +214,47 @@ class AppsHelper(private val activity: Activity) {
         } catch (_: Exception) {
             false
         }
+    }
+
+    /// Installs an APK through a PackageInstaller session — the system
+    /// then shows its own "Install?" confirmation. Returns "started", or
+    /// "need_permission" after opening the "Install unknown apps" switch
+    /// for Nova (the user returns and taps install again).
+    fun installApk(path: String): String {
+        if (Build.VERSION.SDK_INT >= 26 && !pm.canRequestPackageInstalls()) {
+            activity.startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:${activity.packageName}"),
+                ),
+            )
+            return "need_permission"
+        }
+        val file = java.io.File(path)
+        val installer = pm.packageInstaller
+        val params = android.content.pm.PackageInstaller.SessionParams(
+            android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL,
+        )
+        params.setSize(file.length())
+        val id = installer.createSession(params)
+        installer.openSession(id).use { session ->
+            file.inputStream().use { input ->
+                session.openWrite("base.apk", 0, file.length()).use { out ->
+                    input.copyTo(out)
+                    session.fsync(out)
+                }
+            }
+            val flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                (if (Build.VERSION.SDK_INT >= 31) android.app.PendingIntent.FLAG_MUTABLE else 0)
+            val pi = android.app.PendingIntent.getBroadcast(
+                activity,
+                id,
+                Intent(activity, InstallResultReceiver::class.java),
+                flags,
+            )
+            session.commit(pi.intentSender)
+        }
+        return "started"
     }
 
     private var multicast: WifiManager.MulticastLock? = null

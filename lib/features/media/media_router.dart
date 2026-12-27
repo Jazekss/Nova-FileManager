@@ -10,9 +10,28 @@ import 'presentation/video_player_screen.dart';
 class MediaRouter {
   MediaRouter._();
 
-  static const _image = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'};
-  static const _audio = {'mp3', 'flac', 'wav', 'ogg', 'm4a', 'aac', 'opus'};
-  static const _video = {'mp4', 'mkv', 'avi', 'mov', 'webm', '3gp'};
+  static const _image = {
+    'jpg',
+    'jpeg',
+    'png',
+    'gif',
+    'webp',
+    'bmp',
+    'heic',
+    'heif',
+    'avif',
+  };
+  static const _audio = {
+    'mp3',
+    'flac',
+    'wav',
+    'ogg',
+    'oga',
+    'm4a',
+    'aac',
+    'opus',
+  };
+  static const _video = {'mp4', 'mkv', 'avi', 'mov', 'webm', '3gp', 'm4v'};
   static const _text = {
     'txt',
     'md',
@@ -70,6 +89,9 @@ class MediaRouter {
   static bool isText(FileEntry e) =>
       !e.isDirectory && _text.contains(e.extension);
 
+  /// Photo, video or audio — what the eye button in selection mode opens.
+  static bool isMedia(FileEntry e) => isImage(e) || isVideo(e) || isAudio(e);
+
   static bool canHandle(FileEntry e) =>
       isImage(e) || isAudio(e) || isVideo(e) || isText(e);
 
@@ -77,38 +99,44 @@ class MediaRouter {
   /// [images] should contain sibling image paths for swipe navigation.
   /// [onActions] — when given, the image viewer shows a "⋮" button that
   /// pops the viewer and invokes the callback (used to open the file's
-  /// context menu from the file list).
-  static void open(
+  /// context menu from the file list); it gets the photo on screen.
+  /// [isSelected] + [onToggleSelect] add a tick to the image viewer, so
+  /// photos can be picked while swiping through them.
+  static Future<void> open(
     BuildContext context,
     FileEntry entry, {
     List<String>? images,
-    VoidCallback? onActions,
-  }) {
+    void Function(String path)? onActions,
+    bool Function(String path)? isSelected,
+    void Function(String path)? onToggleSelect,
+  }) async {
     if (isImage(entry)) {
       final list = images ?? [entry.path];
-      Navigator.of(context).push(
+      await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => ImageViewerScreen(
             images: list,
             initialIndex: list.indexOf(entry.path).clamp(0, list.length - 1),
             onActions: onActions,
+            isSelected: isSelected,
+            onToggleSelect: onToggleSelect,
           ),
         ),
       );
     } else if (isAudio(entry)) {
-      Navigator.of(context).push(
+      await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => AudioPlayerScreen(path: entry.path),
         ),
       );
     } else if (isVideo(entry)) {
-      Navigator.of(context).push(
+      await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => VideoPlayerScreen(path: entry.path),
         ),
       );
     } else if (isText(entry)) {
-      Navigator.of(context).push(
+      await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => TextEditorScreen(path: entry.path),
         ),

@@ -849,7 +849,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get appCachesNote =>
-      'Dotknij aplikacji, aby otworzyć jej ustawienia i wyczyścić tylko ją.';
+      'Zaznacz aplikacje do wyczyszczenia lub wyczyść wszystko naraz.';
 
   @override
   String get junkFiles => 'Niepotrzebne pliki';
@@ -921,4 +921,134 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get pcOtherDevicesCode =>
       'Ten adres/kod należy do „Inne urządzenia”. Dla własnego PC użyj Nova Transfer → Połączenie.';
+
+  @override
+  String get receiveFolder => 'Folder odebranych plików';
+
+  @override
+  String get receiveFolderDefault => 'Download/Nova (domyślny)';
+
+  @override
+  String get share => 'Udostępnij';
+
+  @override
+  String get shareApps => 'Wyślij przez aplikację';
+
+  @override
+  String get shareAppsNote => 'WhatsApp, e-mail, Quick Share i inne';
+
+  @override
+  String get shareBluetoothNote => 'Na urządzenie w pobliżu';
+
+  @override
+  String get shareSave => 'Zapisz kopię';
+
+  @override
+  String get shareSaveNote => 'Telefon, karta SD lub Dysk Google';
+
+  @override
+  String get shareToPc => 'Wyślij na mój komputer';
+
+  @override
+  String get shareToPcNote => 'Połączony';
+
+  @override
+  String get shareToPcOffline =>
+      'Obecnie brak połączenia — otwórz Nova Transfer';
+
+  @override
+  String get shareToPcFailed =>
+      'Nie udało się wysłać. Sprawdź, czy Nova Transfer jest otwarty i w tej samej sieci Wi-Fi.';
+
+  @override
+  String get shareUpdatePc =>
+      'Zaktualizuj Nova Transfer na komputerze, aby tak odbierać pliki.';
+
+  @override
+  String get shareSending => 'Wysyłanie na komputer…';
+
+  @override
+  String get shareZipping => 'Przygotowywanie folderu (ZIP)…';
+
+  @override
+  String get shareNoBluetooth =>
+      'Ten telefon nie może wysłać tych plików przez Bluetooth.';
+
+  @override
+  String shareSaved(int count) {
+    return 'Zapisano: $count';
+  }
+
+  @override
+  String shareSentToPc(int count) {
+    return 'Wysłano na komputer: $count';
+  }
+
+  @override
+  String shareFailed(String error) {
+    return 'Nie udało się udostępnić: $error';
+  }
+
+  @override
+  String get preview => 'Podgląd';
+
+  @override
+  String get analyzer => 'Analiza pamięci';
+
+  @override
+  String usedOf(String used, String total) {
+    return 'Zajęte $used z $total';
+  }
+
+  @override
+  String get partApps => 'Aplikacje';
+
+  @override
+  String get partAppData => 'Dane aplikacji';
+
+  @override
+  String get partCache => 'Pamięć podręczna';
+
+  @override
+  String get partSystem => 'System i pozostałe';
+
+  @override
+  String get partRestWithApps => 'Aplikacje, system i pozostałe';
+
+  @override
+  String get largestFolders => 'Największe foldery';
+
+  @override
+  String cleanCache(String size) {
+    return 'Wyczyść pamięć podręczną ($size)';
+  }
+
+  @override
+  String get chooseApps => 'Wybierz aplikacje';
+
+  @override
+  String clearPickedCaches(int count, String size) {
+    return 'Wyczyść pamięć: $count aplikacji ($size)';
+  }
+
+  @override
+  String get clearOneHowTo =>
+      'Android otworzy stronę aplikacji: dotknij Pamięć → Wyczyść pamięć podręczną i wróć. Nova przejdzie do następnej.\n\nNie dotykaj „Wyczyść dane” — to usuwa dane aplikacji.';
+
+  @override
+  String cacheFreed(String size) {
+    return 'Zwolniono $size';
+  }
+
+  @override
+  String get deleteJunkFiles => 'Usuń niepotrzebne pliki';
+
+  @override
+  String get skip => 'Pomiń';
+
+  @override
+  String get stop => 'Zakończ';
+
+  @override
+  String get open => 'Otwórz';
 }

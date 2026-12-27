@@ -350,4 +350,35 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get pickTab => 'Dukart spustelėkite skirtuką, kad pervadintumėte';
+
+  @override
+  String get downloadFolder => 'Gautų failų aplankas';
+
+  @override
+  String get askEveryTime => 'Klausti kiekvieną kartą';
+
+  @override
+  String get installOnPhone => 'Įdiegti APK telefone';
+
+  @override
+  String get installPhoneOffline =>
+      'Telefonas neprijungtas — pirmiausia atidarykite Nova telefone.';
+
+  @override
+  String installSent(String name) {
+    return '$name išsiųsta — patvirtinkite diegimą telefone.';
+  }
+
+  @override
+  String installFetched(String name) {
+    return 'Telefonas gavo $name';
+  }
+
+  @override
+  String receivedFile(String path) {
+    return 'Gauta iš telefono: $path';
+  }
+
+  @override
+  String get showInFolder => 'Rodyti aplanke';
 }

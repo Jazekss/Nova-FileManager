@@ -119,4 +119,29 @@ void main() {
     expect(err, isNull);
     expect(controller.entries.any((e) => e.name == 'newfolder'), isTrue);
   });
+
+  test('going up remembers the folder it came from', () async {
+    SharedPreferences.setMockInitialValues({});
+    final dir = await Directory.systemTemp.createTemp('nova_up');
+    final root = dir.path.replaceAll('\\', '/');
+    Directory('$root/one/two').createSync(recursive: true);
+    final settings = SettingsController();
+    await settings.load();
+    final c = FileBrowserController(FakeStoragePlatform(root), settings);
+    await c.init();
+    await c.navigateTo('$root/one');
+    expect(c.cameFrom, isNull);
+    await c.goUp();
+    expect(c.cameFrom, '$root/one');
+    expect(c.listedPath, root);
+    // Two quick navigations: the last one wins.
+    final slow = c.navigateTo('$root/one');
+    await c.navigateTo('$root/one/two');
+    await slow;
+    expect(c.listedPath, '$root/one/two');
+    expect(c.entries, isEmpty);
+    expect(c.loading, isFalse);
+    c.dispose();
+    await dir.delete(recursive: true);
+  });
 }

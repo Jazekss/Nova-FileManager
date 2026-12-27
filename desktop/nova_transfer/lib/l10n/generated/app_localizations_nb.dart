@@ -346,4 +346,35 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get pickTab => 'Dobbeltklikk en fane for å gi nytt navn';
+
+  @override
+  String get downloadFolder => 'Mappe for mottatte filer';
+
+  @override
+  String get askEveryTime => 'Spør hver gang';
+
+  @override
+  String get installOnPhone => 'Installer APK på telefonen';
+
+  @override
+  String get installPhoneOffline =>
+      'Telefonen er ikke tilkoblet — åpne Nova på telefonen først.';
+
+  @override
+  String installSent(String name) {
+    return '$name sendt — bekreft installasjonen på telefonen.';
+  }
+
+  @override
+  String installFetched(String name) {
+    return 'Telefonen mottok $name';
+  }
+
+  @override
+  String receivedFile(String path) {
+    return 'Mottatt fra telefonen: $path';
+  }
+
+  @override
+  String get showInFolder => 'Vis i mappe';
 }

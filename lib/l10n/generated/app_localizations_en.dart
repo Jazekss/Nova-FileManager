@@ -847,7 +847,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appCachesNote =>
-      'Tap an app to open its settings and clear only that app.';
+      'Tick the apps to clean, or clear everything at once.';
 
   @override
   String get junkFiles => 'Unneeded files';
@@ -919,4 +919,133 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pcOtherDevicesCode =>
       'That address/code belongs to \"Other devices\". For your own PC use Nova Transfer → Connection; for extra devices use Nova → Other devices.';
+
+  @override
+  String get receiveFolder => 'Received files folder';
+
+  @override
+  String get receiveFolderDefault => 'Download/Nova (default)';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get shareApps => 'Send with an app';
+
+  @override
+  String get shareAppsNote => 'WhatsApp, e-mail, Quick Share and others';
+
+  @override
+  String get shareBluetoothNote => 'To a nearby device';
+
+  @override
+  String get shareSave => 'Save a copy';
+
+  @override
+  String get shareSaveNote => 'Phone, SD card or Google Drive';
+
+  @override
+  String get shareToPc => 'Send to my computer';
+
+  @override
+  String get shareToPcNote => 'Connected';
+
+  @override
+  String get shareToPcOffline => 'Not connected right now — open Nova Transfer';
+
+  @override
+  String get shareToPcFailed =>
+      'Could not send. Check that Nova Transfer is open and on the same Wi-Fi.';
+
+  @override
+  String get shareUpdatePc =>
+      'Update Nova Transfer on the computer to receive files this way.';
+
+  @override
+  String get shareSending => 'Sending to the computer…';
+
+  @override
+  String get shareZipping => 'Preparing the folder (ZIP)…';
+
+  @override
+  String get shareNoBluetooth =>
+      'This phone can’t send these files over Bluetooth.';
+
+  @override
+  String shareSaved(int count) {
+    return 'Saved: $count';
+  }
+
+  @override
+  String shareSentToPc(int count) {
+    return 'Sent to the computer: $count';
+  }
+
+  @override
+  String shareFailed(String error) {
+    return 'Could not share: $error';
+  }
+
+  @override
+  String get preview => 'Preview';
+
+  @override
+  String get analyzer => 'Storage analyzer';
+
+  @override
+  String usedOf(String used, String total) {
+    return '$used used of $total';
+  }
+
+  @override
+  String get partApps => 'Apps';
+
+  @override
+  String get partAppData => 'App data';
+
+  @override
+  String get partCache => 'App cache';
+
+  @override
+  String get partSystem => 'System and other';
+
+  @override
+  String get partRestWithApps => 'Apps, system and other';
+
+  @override
+  String get largestFolders => 'Largest folders';
+
+  @override
+  String cleanCache(String size) {
+    return 'Clean cache ($size)';
+  }
+
+  @override
+  String get chooseApps => 'Choose apps';
+
+  @override
+  String clearPickedCaches(int count, String size) {
+    return 'Clear cache: $count apps ($size)';
+  }
+
+  @override
+  String get clearOneHowTo =>
+      'Android opens this app’s page: tap Storage → Clear cache, then go back. Nova continues with the next app.\n\nDo not tap “Clear storage/data” — that erases the app’s data.';
+
+  @override
+  String cacheFreed(String size) {
+    return 'Freed $size';
+  }
+
+  @override
+  String get deleteJunkFiles => 'Delete unneeded files';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String get open => 'Open';
 }

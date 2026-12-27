@@ -11,6 +11,7 @@ import '../../../core/settings/settings_controller.dart';
 import '../../../core/utils/file_icons.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/utils/l10n_ext.dart';
+import '../../../core/widgets/return_scroll.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../file_manager/application/file_browser_controller.dart';
 import '../../file_manager/presentation/widgets/browser_dialogs.dart';
@@ -286,9 +287,11 @@ class _OtherDevicesScreenState extends State<OtherDevicesScreen> {
     final paths = await showMultiPickDialog(
       context,
       volumes: browser.volumes,
-      initialPath: browser.currentPath.isEmpty
-          ? (browser.volumes.isEmpty ? '/' : browser.volumes.first.path)
-          : browser.currentPath,
+      initialPath:
+          context.read<SettingsController>().receiveDir ??
+          (browser.currentPath.isEmpty
+              ? (browser.volumes.isEmpty ? '/' : browser.volumes.first.path)
+              : browser.currentPath),
       title: l10n(context).addShare,
     );
     if (paths == null || paths.isEmpty || !mounted) return;
@@ -637,21 +640,35 @@ class _PeerBrowseScreenState extends State<PeerBrowseScreen> {
     _load();
   }
 
+  final _scroll = ReturnScroll();
+  String _listedDir = '';
+
+  /// Folder just left with "back" — kept in view and marked.
+  String? _cameFrom;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final list = await _mesh.node.list(widget.peer, _dir);
+      final dir = _dir;
+      final list = await _mesh.node.list(widget.peer, dir);
       list.sort(
         (a, b) => a.isDir != b.isDir
             ? (a.isDir ? -1 : 1)
             : a.name.toLowerCase().compareTo(b.name.toLowerCase()),
       );
-      if (!mounted) return;
+      if (!mounted || dir != _dir) return;
       setState(() {
         _entries = list;
+        _listedDir = dir;
         _loading = false;
       });
     } catch (e) {
@@ -714,6 +731,8 @@ class _PeerBrowseScreenState extends State<PeerBrowseScreen> {
 
   String _startPath() {
     final browser = context.read<FileBrowserController>();
+    final r = context.read<SettingsController>().receiveDir;
+    if (r != null) return r;
     return browser.currentPath.isEmpty
         ? (browser.volumes.isEmpty ? '/' : browser.volumes.first.path)
         : browser.currentPath;
@@ -778,7 +797,7 @@ class _PeerBrowseScreenState extends State<PeerBrowseScreen> {
       canPop: _crumbs.isEmpty,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _crumbs.isNotEmpty) {
-          _crumbs.removeLast();
+          _cameFrom = _crumbs.removeLast();
           _load();
         }
       },
@@ -832,10 +851,24 @@ class _PeerBrowseScreenState extends State<PeerBrowseScreen> {
                         ],
                       )
                     : ListView.builder(
+                        key: ValueKey(_listedDir),
+                        controller: _scroll.controllerFor(
+                          _listedDir,
+                          focusIndex: _entries.indexWhere(
+                            (e) => e.path == _cameFrom,
+                          ),
+                          count: _entries.length,
+                          uniform: false,
+                        ),
                         itemCount: _entries.length,
                         itemBuilder: (context, i) {
                           final e = _entries[i];
                           return ListTile(
+                            tileColor: e.path == _cameFrom
+                                ? Theme.of(context)
+                                      .colorScheme
+                                      .secondaryContainer
+                                : null,
                             leading: _leading(e),
                             title: Text(
                               e.name,
@@ -853,6 +886,7 @@ class _PeerBrowseScreenState extends State<PeerBrowseScreen> {
                                   ),
                             onTap: () {
                               if (e.isDir) {
+                                _cameFrom = null;
                                 _crumbs.add(e.path);
                                 _load();
                               } else {

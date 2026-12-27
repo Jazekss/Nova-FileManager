@@ -23,11 +23,17 @@ class SettingsController extends ChangeNotifier {
   static const _keyLang = 'languageCode';
   static const _keyThumbs = 'shareThumbs';
   static const _keyPcView = 'pcShareView';
+  static const _keyReceiveDir = 'receiveDir';
 
   ThemeMode _themeMode = ThemeMode.system;
   SizeUnit _sizeUnit = SizeUnit.auto;
   bool _showHidden = false;
   bool _shareThumbs = true;
+  String? _receiveDir;
+
+  /// Folder for files received from the PC / other devices; null →
+  /// Download/Nova on internal storage.
+  String? get receiveDir => _receiveDir;
   String? _languageCode;
 
   ThemeMode get themeMode => _themeMode;
@@ -53,6 +59,7 @@ class SettingsController extends ChangeNotifier {
     _showHidden = prefs.getBool(_keyHidden) ?? false;
     _shareThumbs = prefs.getBool(_keyThumbs) ?? true;
     _pcShareView = prefs.getString(_keyPcView) ?? 'list';
+    _receiveDir = prefs.getString(_keyReceiveDir);
     _languageCode = prefs.getString(_keyLang);
     notifyListeners();
   }
@@ -79,6 +86,17 @@ class SettingsController extends ChangeNotifier {
     _shareThumbs = value;
     notifyListeners();
     (await SharedPreferences.getInstance()).setBool(_keyThumbs, value);
+  }
+
+  Future<void> setReceiveDir(String? dir) async {
+    _receiveDir = dir;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    if (dir == null) {
+      await p.remove(_keyReceiveDir);
+    } else {
+      await p.setString(_keyReceiveDir, dir);
+    }
   }
 
   Future<void> setPcShareView(String mode) async {

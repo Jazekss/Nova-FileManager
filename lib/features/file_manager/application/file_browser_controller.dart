@@ -27,6 +27,14 @@ class FileBrowserController extends ChangeNotifier {
   String currentPath = '';
   List<FileEntry> entries = [];
 
+  /// Folder [entries] belong to — lags behind [currentPath] while the new
+  /// folder is still being read.
+  String listedPath = '';
+
+  /// Child folder the user just came back from; the list keeps it in
+  /// view and marked until the next navigation.
+  String? cameFrom;
+
   final Set<String> selectedPaths = {};
   bool selectionMode = false;
 
@@ -83,8 +91,9 @@ class FileBrowserController extends ChangeNotifier {
     await navigateTo(volume.path);
   }
 
-  Future<void> navigateTo(String path) async {
+  Future<void> navigateTo(String path, {String? from}) async {
     currentPath = path;
+    cameFrom = from;
     _resetSelection();
     await _loadEntries();
   }
@@ -92,7 +101,7 @@ class FileBrowserController extends ChangeNotifier {
   Future<void> goUp() async {
     if (!canGoUp) return;
     final parent = currentPath.substring(0, currentPath.lastIndexOf('/'));
-    await navigateTo(parent.isEmpty ? '/' : parent);
+    await navigateTo(parent.isEmpty ? '/' : parent, from: currentPath);
   }
 
   Future<void> refresh() => _loadEntries();
@@ -218,10 +227,11 @@ class FileBrowserController extends ChangeNotifier {
     loading = true;
     error = null;
     _notify();
+    final target = currentPath;
     try {
       final showHidden = _settings.showHidden;
       final list = <FileEntry>[];
-      await for (final entity in Directory(currentPath).list()) {
+      await for (final entity in Directory(target).list()) {
         final path = entity.path.replaceAll('\\', '/');
         final name = path.substring(path.lastIndexOf('/') + 1);
         if (!showHidden && name.startsWith('.')) continue;
@@ -252,14 +262,22 @@ class FileBrowserController extends ChangeNotifier {
           ),
         );
       }
+      // The user already moved on — a slow folder must not replace the
+      // listing of the one opened after it.
+      if (target != currentPath) return;
       entries = list;
+      listedPath = target;
       _sortEntries();
     } catch (e) {
+      if (target != currentPath) return;
       error = _describeError(e);
       entries = [];
+      listedPath = target;
     } finally {
-      loading = false;
-      _notify();
+      if (target == currentPath) {
+        loading = false;
+        _notify();
+      }
     }
   }
 

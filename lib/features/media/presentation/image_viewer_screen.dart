@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/steady_page_physics.dart';
+import '../../share/share_sheet.dart';
 
 /// Built-in image viewer: swipe between sibling images, pinch to zoom.
 class ImageViewerScreen extends StatefulWidget {
@@ -11,6 +13,8 @@ class ImageViewerScreen extends StatefulWidget {
     required this.images,
     required this.initialIndex,
     this.onActions,
+    this.isSelected,
+    this.onToggleSelect,
   });
 
   final List<String> images;
@@ -18,7 +22,12 @@ class ImageViewerScreen extends StatefulWidget {
 
   /// When set, a "⋮" button pops the viewer and runs this callback
   /// (the file list uses it to show the current file's context menu).
-  final VoidCallback? onActions;
+  final void Function(String path)? onActions;
+
+  /// When both are given, a tick in the top corner marks the photo on
+  /// screen in the list the viewer was opened from.
+  final bool Function(String path)? isSelected;
+  final void Function(String path)? onToggleSelect;
 
   @override
   State<ImageViewerScreen> createState() => _ImageViewerScreenState();
@@ -81,17 +90,30 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
             Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
             Text(
               '${_index + 1} / ${widget.images.length}',
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Colors.white70),
             ),
           ],
         ),
         actions: [
+          if (widget.onToggleSelect != null)
+            Checkbox(
+              value: widget.isSelected?.call(path) ?? false,
+              semanticLabel: l10n(context).select,
+              side: const BorderSide(color: Colors.white, width: 2),
+              onChanged: (_) => setState(() => widget.onToggleSelect!(path)),
+            ),
+          IconButton(
+            tooltip: l10n(context).share,
+            icon: const Icon(Icons.share),
+            onPressed: () => showShareSheet(context, [path]),
+          ),
           if (widget.onActions != null)
             IconButton(
               icon: const Icon(Icons.more_vert),
               onPressed: () {
                 Navigator.of(context).pop();
-                widget.onActions!();
+                widget.onActions!(widget.images[_index]);
               },
             ),
         ],
@@ -128,7 +150,7 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
                   ? null
                   : () {
                       Navigator.of(context).pop();
-                      widget.onActions!();
+                      widget.onActions!(widget.images[_index]);
                     },
               child: Center(
                 child: Image.file(

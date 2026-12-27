@@ -846,7 +846,7 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get appCachesNote =>
-      'Puuduta rakendust, et avada selle seaded ja tühjendada ainult see.';
+      'Märgi puhastatavad rakendused või puhasta kõik korraga.';
 
   @override
   String get junkFiles => 'Ebavajalikud failid';
@@ -918,4 +918,133 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get pcOtherDevicesCode =>
       'See aadress/kood on jaotisest „Muud seadmed“. Oma arvuti jaoks kasuta Nova Transfer → Ühendus.';
+
+  @override
+  String get receiveFolder => 'Vastuvõetud failide kaust';
+
+  @override
+  String get receiveFolderDefault => 'Download/Nova (vaikimisi)';
+
+  @override
+  String get share => 'Jaga';
+
+  @override
+  String get shareApps => 'Saada rakendusega';
+
+  @override
+  String get shareAppsNote => 'WhatsApp, e-post, Quick Share jt';
+
+  @override
+  String get shareBluetoothNote => 'Lähedalasuvasse seadmesse';
+
+  @override
+  String get shareSave => 'Salvesta koopia';
+
+  @override
+  String get shareSaveNote => 'Telefoni, SD-kaardile või Google Drive’i';
+
+  @override
+  String get shareToPc => 'Saada minu arvutisse';
+
+  @override
+  String get shareToPcNote => 'Ühendatud';
+
+  @override
+  String get shareToPcOffline => 'Praegu pole ühendatud — ava Nova Transfer';
+
+  @override
+  String get shareToPcFailed =>
+      'Saatmine ebaõnnestus. Kontrolli, et Nova Transfer on avatud ja samas Wi-Fis.';
+
+  @override
+  String get shareUpdatePc =>
+      'Failide nii vastuvõtmiseks uuenda arvutis Nova Transfer.';
+
+  @override
+  String get shareSending => 'Saadan arvutisse…';
+
+  @override
+  String get shareZipping => 'Valmistan kausta ette (ZIP)…';
+
+  @override
+  String get shareNoBluetooth =>
+      'See telefon ei saa neid faile Bluetoothi kaudu saata.';
+
+  @override
+  String shareSaved(int count) {
+    return 'Salvestatud: $count';
+  }
+
+  @override
+  String shareSentToPc(int count) {
+    return 'Arvutisse saadetud: $count';
+  }
+
+  @override
+  String shareFailed(String error) {
+    return 'Jagamine ebaõnnestus: $error';
+  }
+
+  @override
+  String get preview => 'Eelvaade';
+
+  @override
+  String get analyzer => 'Mäluruumi analüüs';
+
+  @override
+  String usedOf(String used, String total) {
+    return 'Kasutusel $used / $total';
+  }
+
+  @override
+  String get partApps => 'Rakendused';
+
+  @override
+  String get partAppData => 'Rakenduste andmed';
+
+  @override
+  String get partCache => 'Rakenduste vahemälu';
+
+  @override
+  String get partSystem => 'Süsteem ja muu';
+
+  @override
+  String get partRestWithApps => 'Rakendused, süsteem ja muu';
+
+  @override
+  String get largestFolders => 'Suurimad kaustad';
+
+  @override
+  String cleanCache(String size) {
+    return 'Puhasta vahemälu ($size)';
+  }
+
+  @override
+  String get chooseApps => 'Vali rakendused';
+
+  @override
+  String clearPickedCaches(int count, String size) {
+    return 'Puhasta vahemälu: $count rakendust ($size)';
+  }
+
+  @override
+  String get clearOneHowTo =>
+      'Android avab selle rakenduse lehe: puuduta Salvestusruum → Tühjenda vahemälu ja mine tagasi. Nova jätkab järgmisega.\n\nÄra puuduta „Kustuta andmed“ — see kustutab rakenduse andmed.';
+
+  @override
+  String cacheFreed(String size) {
+    return 'Vabastatud $size';
+  }
+
+  @override
+  String get deleteJunkFiles => 'Kustuta ebavajalikud failid';
+
+  @override
+  String get skip => 'Jäta vahele';
+
+  @override
+  String get stop => 'Lõpeta';
+
+  @override
+  String get open => 'Ava';
 }

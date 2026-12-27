@@ -106,5 +106,15 @@
   "copy": "Kopieren",
   "copied": "Kopiert",
   "codeOnce": "Der Code gilt einmal und ändert sich danach.",
-  "pickTab": "Doppelklick auf einen Tab benennt das Gerät um"
+  "pickTab": "Doppelklick auf einen Tab benennt das Gerät um",
+
+  "downloadFolder": "Ordner für empfangene Dateien",
+  "askEveryTime": "Jedes Mal fragen",
+  "installOnPhone": "APK auf dem Telefon installieren",
+  "installPhoneOffline": "Telefon nicht verbunden – öffne zuerst Nova auf dem Telefon.",
+  "installSent": "{name} gesendet – Installation am Telefon bestätigen.",
+  "installFetched": "Telefon hat {name} empfangen",
+
+  "receivedFile": "Vom Telefon empfangen: {path}",
+  "showInFolder": "Im Ordner anzeigen"
 }

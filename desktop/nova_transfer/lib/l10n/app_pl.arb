@@ -106,5 +106,15 @@
   "copy": "Kopiuj",
   "copied": "Skopiowano",
   "codeOnce": "Kod działa raz i zmienia się po użyciu.",
-  "pickTab": "Kliknij dwukrotnie kartę, aby zmienić nazwę"
+  "pickTab": "Kliknij dwukrotnie kartę, aby zmienić nazwę",
+
+  "downloadFolder": "Folder odebranych plików",
+  "askEveryTime": "Pytaj za każdym razem",
+  "installOnPhone": "Zainstaluj APK na telefonie",
+  "installPhoneOffline": "Telefon nie jest połączony — najpierw otwórz Nova na telefonie.",
+  "installSent": "{name} wysłano — potwierdź instalację na telefonie.",
+  "installFetched": "Telefon odebrał {name}",
+
+  "receivedFile": "Odebrano z telefonu: {path}",
+  "showInFolder": "Pokaż w folderze"
 }

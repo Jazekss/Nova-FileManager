@@ -69,6 +69,13 @@ Future<void> main() async {
   final pcLink = PcLinkService();
   pcLink.init();
   // Other devices (extra PCs/phones) — reconnect while Nova is open.
+  void applyReceiveDir() {
+    final d = settings.receiveDir;
+    if (d != null) pcLink.uploadDir = d;
+  }
+
+  applyReceiveDir();
+  settings.addListener(applyReceiveDir);
   final mesh = MeshService();
   mesh.init();
 

@@ -106,5 +106,15 @@
   "copy": "Kopier",
   "copied": "Kopiert",
   "codeOnce": "Koden virker én gang og endres etter bruk.",
-  "pickTab": "Dobbeltklikk en fane for å gi nytt navn"
+  "pickTab": "Dobbeltklikk en fane for å gi nytt navn",
+
+  "downloadFolder": "Mappe for mottatte filer",
+  "askEveryTime": "Spør hver gang",
+  "installOnPhone": "Installer APK på telefonen",
+  "installPhoneOffline": "Telefonen er ikke tilkoblet — åpne Nova på telefonen først.",
+  "installSent": "{name} sendt — bekreft installasjonen på telefonen.",
+  "installFetched": "Telefonen mottok {name}",
+
+  "receivedFile": "Mottatt fra telefonen: {path}",
+  "showInFolder": "Vis i mappe"
 }

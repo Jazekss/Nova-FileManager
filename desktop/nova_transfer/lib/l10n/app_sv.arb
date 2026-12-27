@@ -106,5 +106,15 @@
   "copy": "Kopiera",
   "copied": "Kopierat",
   "codeOnce": "Koden fungerar en gång och byts efter användning.",
-  "pickTab": "Dubbelklicka på en flik för att byta namn"
+  "pickTab": "Dubbelklicka på en flik för att byta namn",
+
+  "downloadFolder": "Mapp för mottagna filer",
+  "askEveryTime": "Fråga varje gång",
+  "installOnPhone": "Installera APK på telefonen",
+  "installPhoneOffline": "Telefonen är inte ansluten — öppna Nova på telefonen först.",
+  "installSent": "{name} skickad — bekräfta installationen på telefonen.",
+  "installFetched": "Telefonen tog emot {name}",
+
+  "receivedFile": "Mottaget från telefonen: {path}",
+  "showInFolder": "Visa i mapp"
 }

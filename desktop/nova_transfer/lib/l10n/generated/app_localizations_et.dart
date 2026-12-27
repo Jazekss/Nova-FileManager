@@ -348,4 +348,35 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get pickTab => 'Topeltklõps sakil nimetab seadme ümber';
+
+  @override
+  String get downloadFolder => 'Vastuvõetud failide kaust';
+
+  @override
+  String get askEveryTime => 'Küsi iga kord';
+
+  @override
+  String get installOnPhone => 'Paigalda APK telefoni';
+
+  @override
+  String get installPhoneOffline =>
+      'Telefon pole ühendatud — ava esmalt telefonis Nova.';
+
+  @override
+  String installSent(String name) {
+    return '$name saadetud — kinnita paigaldus telefonis.';
+  }
+
+  @override
+  String installFetched(String name) {
+    return 'Telefon sai $name';
+  }
+
+  @override
+  String receivedFile(String path) {
+    return 'Telefonist saadud: $path';
+  }
+
+  @override
+  String get showInFolder => 'Näita kaustas';
 }

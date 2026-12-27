@@ -106,5 +106,15 @@
   "copy": "Kopēt",
   "copied": "Nokopēts",
   "codeOnce": "Kods derīgs vienu reizi un pēc lietošanas mainās.",
-  "pickTab": "Dubultklikšķis uz cilnes — pārsaukt ierīci"
+  "pickTab": "Dubultklikšķis uz cilnes — pārsaukt ierīci",
+
+  "downloadFolder": "Saņemto failu mape",
+  "askEveryTime": "Jautāt katru reizi",
+  "installOnPhone": "Uzstādīt APK telefonā",
+  "installPhoneOffline": "Telefons nav savienots — vispirms atver Nova telefonā.",
+  "installSent": "{name} nosūtīts — apstiprini instalēšanu telefonā.",
+  "installFetched": "Telefons saņēma {name}",
+
+  "receivedFile": "Saņemts no telefona: {path}",
+  "showInFolder": "Rādīt mapē"
 }

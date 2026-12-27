@@ -28,6 +28,23 @@ class SelectionBadge extends StatelessWidget {
   }
 }
 
+/// Small eye button for selection mode: tapping a file ticks it there, so
+/// this is how to look at a photo, video or song before deciding.
+class PreviewButton extends StatelessWidget {
+  const PreviewButton({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton.filledTonal(
+    tooltip: l10n(context).preview,
+    visualDensity: VisualDensity.compact,
+    iconSize: 18,
+    icon: const Icon(Icons.visibility_outlined),
+    onPressed: onPressed,
+  );
+}
+
 /// Detailed list row: thumbnail, name, size/date, and a per-item "⋮" menu.
 class FileListTile extends StatelessWidget {
   const FileListTile({
@@ -37,9 +54,11 @@ class FileListTile extends StatelessWidget {
     required this.selected,
     required this.selectionMode,
     this.highlighted = false,
+    this.visited = false,
     this.onTap,
     this.onLongPress,
     this.onMenu,
+    this.onPreview,
   });
 
   final FileEntry entry;
@@ -52,6 +71,12 @@ class FileListTile extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final VoidCallback? onMenu;
+
+  /// Shown as an eye button in selection mode (media files only).
+  final VoidCallback? onPreview;
+
+  /// The folder the user just came back from.
+  final bool visited;
 
   @override
   Widget build(BuildContext context) {
@@ -82,8 +107,12 @@ class FileListTile extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         selected: selected,
+        tileColor: visited
+            ? Theme.of(context).colorScheme.secondaryContainer
+            : null,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         trailing: selectionMode
-            ? null
+            ? (onPreview == null ? null : PreviewButton(onPressed: onPreview!))
             : IconButton(
                 icon: const Icon(Icons.more_vert, size: 20),
                 onPressed: onMenu,
@@ -107,8 +136,10 @@ class FileGridCell extends StatelessWidget {
     required this.selectionMode,
     required this.large,
     this.highlighted = false,
+    this.visited = false,
     this.onTap,
     this.onLongPress,
+    this.onPreview,
   });
 
   final FileEntry entry;
@@ -122,6 +153,12 @@ class FileGridCell extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
+  /// Shown as an eye button in selection mode (media files only).
+  final VoidCallback? onPreview;
+
+  /// The folder the user just came back from.
+  final bool visited;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -130,7 +167,11 @@ class FileGridCell extends StatelessWidget {
 
     return Card(
       clipBehavior: Clip.antiAlias,
-      color: selected ? scheme.primaryContainer : null,
+      color: selected
+          ? scheme.primaryContainer
+          : visited
+          ? scheme.secondaryContainer
+          : null,
       shape: highlighted
           ? RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -144,14 +185,34 @@ class FileGridCell extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: isMedia
-                  ? ClipRRect(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (isMedia)
+                    ClipRRect(
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(12),
                       ),
                       child: EntryIcon.fill(entry: entry),
                     )
-                  : _iconBlock(scheme, iconSize),
+                  else
+                    Center(
+                      child: EntryIcon(entry: entry, size: iconSize),
+                    ),
+                  if (selectionMode)
+                    Positioned(
+                      left: 4,
+                      top: 4,
+                      child: SelectionBadge(selected: selected),
+                    ),
+                  if (selectionMode && onPreview != null)
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: PreviewButton(onPressed: onPreview!),
+                    ),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
@@ -183,20 +244,4 @@ class FileGridCell extends StatelessWidget {
   }
 
   static bool _isMedia(FileEntry e) => EntryIcon.hasThumbnail(e);
-
-  Widget _iconBlock(ColorScheme scheme, double iconSize) {
-    return Center(
-      child: Stack(
-        children: [
-          EntryIcon(entry: entry, size: iconSize),
-          if (selectionMode)
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: SelectionBadge(selected: selected),
-            ),
-        ],
-      ),
-    );
-  }
 }

@@ -77,7 +77,8 @@ class LanDiscovery {
         final port = int.tryParse(parts[2]);
         if (port == null || port <= 0) return;
         done.complete((dg.address.address, port));
-      });
+        // Send errors (no network, VPN) also arrive here.
+      }, onError: (_) {});
 
       // Limited broadcast plus each private subnet's /24 broadcast — the
       // latter is routed out of the Wi-Fi interface even when mobile data

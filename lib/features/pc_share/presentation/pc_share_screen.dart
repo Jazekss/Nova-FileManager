@@ -10,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/file_icons.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/utils/l10n_ext.dart';
+import '../../../core/widgets/return_scroll.dart';
 import '../../../core/widgets/steady_page_physics.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../file_manager/application/file_browser_controller.dart';
@@ -99,7 +100,9 @@ class _PcShareScreenState extends State<PcShareScreen> {
     _link.addListener(_onLink);
     final browser = context.read<FileBrowserController>();
     if (browser.volumes.isNotEmpty) {
-      _link.uploadDir = '${browser.volumes.first.path}/Download/Nova';
+      _link.uploadDir =
+          context.read<SettingsController>().receiveDir ??
+          '${browser.volumes.first.path}/Download/Nova';
     }
     if (_client.isPaired) {
       _refresh();
@@ -126,6 +129,7 @@ class _PcShareScreenState extends State<PcShareScreen> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     _link.removeListener(_onLink);
     _linkController.dispose();
     // The share server lives in PcLinkService and keeps running — the
@@ -480,6 +484,7 @@ class _PcShareScreenState extends State<PcShareScreen> {
   /// (lightbox checkmarks / tap-toggle), taps toggle membership.
   Future<void> _openEntry(PcEntry e) async {
     if (e.isDir) {
+      _cameFrom = null;
       _crumbs.add(e.path);
       await _refresh();
       return;
@@ -583,9 +588,11 @@ class _PcShareScreenState extends State<PcShareScreen> {
     final dest = await showFolderPickerDialog(
       context,
       volumes: browser.volumes,
-      initialPath: browser.currentPath.isEmpty
-          ? (browser.volumes.isEmpty ? '/' : browser.volumes.first.path)
-          : browser.currentPath,
+      initialPath:
+          context.read<SettingsController>().receiveDir ??
+          (browser.currentPath.isEmpty
+              ? (browser.volumes.isEmpty ? '/' : browser.volumes.first.path)
+              : browser.currentPath),
     );
     if (dest == null || !mounted) return;
     final picked = _entries.where((e) => _selected.contains(e.path)).toList();
@@ -636,16 +643,31 @@ class _PcShareScreenState extends State<PcShareScreen> {
 
   // --- Browsing ---
 
+  final _scroll = ReturnScroll();
+
+  /// Folder [_entries] belong to (lags behind while loading).
+  String _listedDir = '';
+
+  /// Folder just left with "back" — kept in view and marked.
+  String? _cameFrom;
+
+  void _up() {
+    _cameFrom = _crumbs.removeLast();
+    _refresh();
+  }
+
   Future<void> _refresh() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final list = await _client.list(_currentDir);
-      if (!mounted) return;
+      final dir = _currentDir;
+      final list = await _client.list(dir);
+      if (!mounted || dir != _currentDir) return;
       setState(() {
         _entries = list;
+        _listedDir = dir;
         _loading = false;
         _selected.clear();
       });
@@ -673,9 +695,11 @@ class _PcShareScreenState extends State<PcShareScreen> {
     final dest = await showFolderPickerDialog(
       context,
       volumes: browser.volumes,
-      initialPath: browser.currentPath.isEmpty
-          ? (browser.volumes.isEmpty ? '/' : browser.volumes.first.path)
-          : browser.currentPath,
+      initialPath:
+          context.read<SettingsController>().receiveDir ??
+          (browser.currentPath.isEmpty
+              ? (browser.volumes.isEmpty ? '/' : browser.volumes.first.path)
+              : browser.currentPath),
     );
     if (dest == null || !mounted) return;
     try {
@@ -695,9 +719,11 @@ class _PcShareScreenState extends State<PcShareScreen> {
     final path = await showFolderPickerDialog(
       context,
       volumes: browser.volumes,
-      initialPath: browser.currentPath.isEmpty
-          ? (browser.volumes.isEmpty ? '/' : browser.volumes.first.path)
-          : browser.currentPath,
+      initialPath:
+          context.read<SettingsController>().receiveDir ??
+          (browser.currentPath.isEmpty
+              ? (browser.volumes.isEmpty ? '/' : browser.volumes.first.path)
+              : browser.currentPath),
       pickFiles: true,
     );
     if (path == null || !mounted) return;
@@ -723,9 +749,11 @@ class _PcShareScreenState extends State<PcShareScreen> {
     final paths = await showMultiPickDialog(
       context,
       volumes: browser.volumes,
-      initialPath: browser.currentPath.isEmpty
-          ? (browser.volumes.isEmpty ? '/' : browser.volumes.first.path)
-          : browser.currentPath,
+      initialPath:
+          context.read<SettingsController>().receiveDir ??
+          (browser.currentPath.isEmpty
+              ? (browser.volumes.isEmpty ? '/' : browser.volumes.first.path)
+              : browser.currentPath),
       title: l10n(context).sharePhoneFolder,
     );
     if (paths == null || !mounted) return;
@@ -807,20 +835,13 @@ class _PcShareScreenState extends State<PcShareScreen> {
         // System back climbs the crumb stack first; at shared roots the
         // route pops back to the file manager/home.
         if (!didPop && _crumbs.isNotEmpty) {
-          _crumbs.removeLast();
-          _refresh();
+          _up();
         }
       },
       child: Scaffold(
         appBar: AppBar(
           leading: _crumbs.isNotEmpty
-              ? IconButton(
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: () {
-                    _crumbs.removeLast();
-                    _refresh();
-                  },
-                )
+              ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: _up)
               : null,
           title: Text(
             _client.isPaired
@@ -976,11 +997,15 @@ class _PcShareScreenState extends State<PcShareScreen> {
           ? ListView(children: [Center(child: Text(tr.emptyFolder))])
           : _viewMode == 'list'
           ? ListView.builder(
+              key: ValueKey('list|$_listedDir'),
+              controller: _listScroll(),
               itemCount: _entries.length,
               itemBuilder: (context, i) => _listTile(_entries[i]),
             )
           : LayoutBuilder(
               builder: (context, c) => GridView.builder(
+                key: ValueKey('$_viewMode|$_listedDir'),
+                controller: _listScroll(),
                 padding: const EdgeInsets.all(8),
                 gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: _viewMode == 'large' ? 180 : 110,
@@ -994,6 +1019,14 @@ class _PcShareScreenState extends State<PcShareScreen> {
             ),
     );
   }
+
+  ScrollController _listScroll() => _scroll.controllerFor(
+    _listedDir,
+    layout: _viewMode,
+    focusIndex: _entries.indexWhere((e) => e.path == _cameFrom),
+    count: _entries.length,
+    uniform: false,
+  );
 
   /// Roots level: on top the folders the PC shared to the phone, below
   /// them the folders/files the phone shares back to the PC.
@@ -1237,6 +1270,11 @@ class _PcShareScreenState extends State<PcShareScreen> {
             color: Theme.of(context).colorScheme.primary,
             width: 2,
           ),
+          borderRadius: BorderRadius.circular(12),
+        )
+      : _cameFrom == e.path
+      ? BoxDecoration(
+          color: Theme.of(context).colorScheme.secondaryContainer,
           borderRadius: BorderRadius.circular(12),
         )
       : const BoxDecoration();

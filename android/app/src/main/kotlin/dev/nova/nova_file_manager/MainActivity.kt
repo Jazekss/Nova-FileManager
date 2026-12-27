@@ -35,6 +35,14 @@ import javax.crypto.spec.GCMParameterSpec
 class MainActivity : FlutterFragmentActivity() {
     private val channelName = "dev.nova.nova_file_manager/storage"
     private val apps by lazy { AppsHelper(this) }
+    private val share by lazy { ShareHelper(this) }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (share.onActivityResult(requestCode, resultCode, data)) return
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+    }
 
     override fun onDestroy() {
         apps.holdMulticast(false)
@@ -63,7 +71,11 @@ class MainActivity : FlutterFragmentActivity() {
                             apps.openUsageAccess()
                             result.success(true)
                         }
-                        "appsList" -> runBg(result) { apps.userApps() }
+                        "appsList" -> {
+                            val system = call.argument<Boolean>("system") ?: false
+                            runBg(result) { apps.userApps(system) }
+                        }
+                        "appsTotals" -> runBg(result) { apps.totals() }
                         "appsAllPackages" -> runBg(result) { apps.allPackages() }
                         "appsIcon" -> {
                             val pkg = call.argument<String>("pkg") ?: ""
@@ -81,10 +93,23 @@ class MainActivity : FlutterFragmentActivity() {
                             result.success(true)
                         }
                         "appsClearAllCaches" -> result.success(apps.clearAllCaches())
+                        "installApk" -> {
+                            val path = call.argument<String>("path") ?: ""
+                            runBg(result) { apps.installApk(path) }
+                        }
                         "multicastLock" -> {
                             apps.holdMulticast(call.argument<Boolean>("on") ?: true)
                             result.success(true)
                         }
+                        "shareFiles" -> {
+                            share.shareToApps(call.argument<List<String>>("paths")!!)
+                            result.success(true)
+                        }
+                        "shareBluetooth" -> result.success(
+                            share.shareBluetooth(call.argument<List<String>>("paths")!!),
+                        )
+                        "saveFiles" ->
+                            share.save(call.argument<List<String>>("paths")!!, result)
                         "openFile" -> {
                             val path = call.argument<String>("path")
                             if (path == null) {
@@ -383,6 +408,22 @@ class MainActivity : FlutterFragmentActivity() {
     private fun openFile(path: String): Boolean {
         val file = File(path)
         val ext = file.extension.lowercase()
+        // APKs go through PackageInstaller: the plain VIEW intent closed
+        // the installer right after "Install" on many phones.
+        if (ext == "apk") {
+            Thread {
+                try {
+                    apps.installApk(path)
+                } catch (e: Exception) {
+                    Handler(Looper.getMainLooper()).post {
+                        android.widget.Toast.makeText(
+                            this, "Install failed: ${e.message}", android.widget.Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                }
+            }.start()
+            return true
+        }
         val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "*/*"
         val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
         val intent = Intent(Intent.ACTION_VIEW).apply {

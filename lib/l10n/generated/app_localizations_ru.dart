@@ -845,8 +845,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appCaches => 'Кэш приложений';
 
   @override
-  String get appCachesNote =>
-      'Нажмите на приложение, чтобы очистить только его в настройках.';
+  String get appCachesNote => 'Отметьте приложения или очистите всё сразу.';
 
   @override
   String get junkFiles => 'Ненужные файлы';
@@ -918,4 +917,133 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get pcOtherDevicesCode =>
       'Этот адрес/код из «Другие устройства». Для своего ПК: Nova Transfer → Подключение.';
+
+  @override
+  String get receiveFolder => 'Папка для полученных файлов';
+
+  @override
+  String get receiveFolderDefault => 'Download/Nova (по умолчанию)';
+
+  @override
+  String get share => 'Поделиться';
+
+  @override
+  String get shareApps => 'Отправить через приложение';
+
+  @override
+  String get shareAppsNote => 'WhatsApp, почта, Quick Share и др.';
+
+  @override
+  String get shareBluetoothNote => 'На устройство рядом';
+
+  @override
+  String get shareSave => 'Сохранить копию';
+
+  @override
+  String get shareSaveNote => 'Телефон, SD-карта или Google Диск';
+
+  @override
+  String get shareToPc => 'Отправить на мой компьютер';
+
+  @override
+  String get shareToPcNote => 'Подключён';
+
+  @override
+  String get shareToPcOffline => 'Сейчас не подключён — откройте Nova Transfer';
+
+  @override
+  String get shareToPcFailed =>
+      'Не удалось отправить. Проверьте, что Nova Transfer открыт и в той же сети Wi-Fi.';
+
+  @override
+  String get shareUpdatePc =>
+      'Обновите Nova Transfer на компьютере, чтобы получать файлы так.';
+
+  @override
+  String get shareSending => 'Отправка на компьютер…';
+
+  @override
+  String get shareZipping => 'Подготовка папки (ZIP)…';
+
+  @override
+  String get shareNoBluetooth =>
+      'Этот телефон не может отправить эти файлы по Bluetooth.';
+
+  @override
+  String shareSaved(int count) {
+    return 'Сохранено: $count';
+  }
+
+  @override
+  String shareSentToPc(int count) {
+    return 'Отправлено на компьютер: $count';
+  }
+
+  @override
+  String shareFailed(String error) {
+    return 'Не удалось поделиться: $error';
+  }
+
+  @override
+  String get preview => 'Просмотр';
+
+  @override
+  String get analyzer => 'Анализ памяти';
+
+  @override
+  String usedOf(String used, String total) {
+    return 'Занято $used из $total';
+  }
+
+  @override
+  String get partApps => 'Приложения';
+
+  @override
+  String get partAppData => 'Данные приложений';
+
+  @override
+  String get partCache => 'Кэш приложений';
+
+  @override
+  String get partSystem => 'Система и прочее';
+
+  @override
+  String get partRestWithApps => 'Приложения, система и прочее';
+
+  @override
+  String get largestFolders => 'Самые большие папки';
+
+  @override
+  String cleanCache(String size) {
+    return 'Очистить кэш ($size)';
+  }
+
+  @override
+  String get chooseApps => 'Выбрать приложения';
+
+  @override
+  String clearPickedCaches(int count, String size) {
+    return 'Очистить кэш: приложений $count ($size)';
+  }
+
+  @override
+  String get clearOneHowTo =>
+      'Android откроет страницу приложения: нажмите Хранилище → Очистить кэш и вернитесь. Nova перейдёт к следующему.\n\nНе нажимайте «Очистить хранилище/данные» — это сотрёт данные приложения.';
+
+  @override
+  String cacheFreed(String size) {
+    return 'Освобождено $size';
+  }
+
+  @override
+  String get deleteJunkFiles => 'Удалить ненужные файлы';
+
+  @override
+  String get skip => 'Пропустить';
+
+  @override
+  String get stop => 'Стоп';
+
+  @override
+  String get open => 'Открыть';
 }

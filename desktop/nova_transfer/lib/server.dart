@@ -78,6 +78,70 @@ class PairServer {
   String get pairCode =>
       PairCode.format(codePairing.code ?? codePairing.open());
 
+  /// APK queued for "Install on phone": offered on the next heartbeat,
+  /// fetched once through GET /api/push (signed, streamed + sealed).
+  ({String id, String path, String name, int size})? _push;
+
+  /// Folder for files the phone sends with "Share → My computer".
+  String Function()? receiveDir;
+
+  /// Called with the saved path of a file sent from the phone.
+  void Function(String path)? onReceived;
+
+  /// POST /api/send?name= — framed sealed body → [receiveDir]. Written
+  /// to a .part file first, so a broken transfer never looks complete.
+  Future<void> _receive(HttpRequest req) async {
+    final name = SafePath.safeFileName(req.uri.queryParameters['name'] ?? '');
+    final dir = receiveDir?.call();
+    if (name == null || dir == null) {
+      req.response.statusCode = 400;
+      await req.response.close();
+      return;
+    }
+    await Directory(dir).create(recursive: true);
+    final sep = Platform.pathSeparator;
+    final part = File('$dir$sep.${_newToken()}.part');
+    try {
+      final sink = part.openWrite();
+      try {
+        await sink.addStream(LanStream.open(_token, req));
+      } finally {
+        await sink.close();
+      }
+      final dot = name.lastIndexOf('.');
+      var out = '$dir$sep$name';
+      for (var n = 1; File(out).existsSync(); n++) {
+        out = dot > 0
+            ? '$dir$sep${name.substring(0, dot)} ($n)${name.substring(dot)}'
+            : '$dir$sep$name ($n)';
+      }
+      await part.rename(out);
+      _json(req, {'ok': true});
+      onReceived?.call(out);
+    } catch (_) {
+      try {
+        if (part.existsSync()) part.deleteSync();
+      } catch (_) {}
+      rethrow;
+    }
+  }
+
+  /// Called when the phone has fetched the queued APK.
+  void Function(String name)? onPushFetched;
+
+  /// Queues [path] (an .apk) for installation on the paired phone.
+  void pushApk(String path) {
+    final f = File(path);
+    _push = (
+      id: _newToken(),
+      path: path,
+      name: f.uri.pathSegments.last,
+      size: f.lengthSync(),
+    );
+  }
+
+  bool get pushPending => _push != null;
+
   void kickPhone() {
     _kickAt = DateTime.now();
     lastSeen = null;
@@ -358,7 +422,7 @@ class PairServer {
         // A (re)pairing phone probes /api/info first — a stale
         // "disconnect" must not kick the fresh pairing.
         _kickAt = null;
-        _json(req, {'name': 'Nova Desktop', 'version': 3});
+        _json(req, {'name': 'Nova Desktop', 'version': 4});
       } else if (req.method == 'GET' && p == '/api/list') {
         await _list(req);
       } else if (req.method == 'GET' && p == '/api/dl') {
@@ -385,7 +449,26 @@ class PairServer {
           _phoneUrl = url;
           onPhoneChanged(_phoneUrl);
         }
-        _json(req, {'ok': true});
+        final push = _push;
+        _json(req, {
+          'ok': true,
+          if (push != null)
+            'install': {'id': push.id, 'name': push.name, 'size': push.size},
+        });
+      } else if (req.method == 'POST' && p == '/api/send') {
+        await _receive(req);
+      } else if (req.method == 'GET' && p == '/api/push') {
+        final push = _push;
+        if (push == null ||
+            req.uri.queryParameters['id'] != push.id ||
+            !File(push.path).existsSync()) {
+          req.response.statusCode = 404;
+          await req.response.close();
+          return;
+        }
+        _push = null;
+        await LanStream.serveFile(req, _token, File(push.path));
+        onPushFetched?.call(push.name);
       } else if (req.method == 'POST' && p == '/api/unpair') {
         // Pairing stays valid — the phone can reconnect anytime until it
         // unpairs from its side too. Only the registered share URL clears.

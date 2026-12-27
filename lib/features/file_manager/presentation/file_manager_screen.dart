@@ -6,12 +6,14 @@ import '../../../core/settings/settings_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/utils/l10n_ext.dart';
+import '../../../core/widgets/return_scroll.dart';
 import '../../../core/models/storage_volume.dart';
 import '../../archive/data/archive_service.dart';
 import '../../archive/presentation/archive_viewer_screen.dart';
 import '../../media/data/image_convert.dart';
 import '../../media/media_router.dart';
 import '../../pc_share/presentation/pc_share_screen.dart';
+import '../../share/share_sheet.dart';
 import '../../vault/data/vault_service.dart';
 import '../../vault/presentation/vault_screen.dart';
 import '../../recycle_bin/application/recycle_bin_controller.dart';
@@ -27,6 +29,14 @@ class FileManagerScreen extends StatefulWidget {
 }
 
 class _FileManagerScreenState extends State<FileManagerScreen> {
+  final _scroll = ReturnScroll();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -52,22 +62,41 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
     }
     // Media opens in the built-in players when possible.
     if (MediaRouter.canHandle(entry)) {
-      final images = browser.entries
-          .where((e) => !e.isDirectory && MediaRouter.isImage(e))
-          .map((e) => e.path)
-          .toList();
-      MediaRouter.open(
-        context,
-        entry,
-        images: images,
-        onActions: () => _showContextMenu(entry),
-      );
+      await _view(entry);
       return;
     }
     final opened = await browser.platform.openFile(entry.path);
     if (!opened && mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n(context).noAppToOpen)));
+    }
+  }
+
+  /// Built-in viewer/player for [entry]. Photos can be swiped through and
+  /// ticked there; the ticks are the list's own selection.
+  Future<void> _view(FileEntry entry) async {
+    final browser = context.read<FileBrowserController>();
+    final wasSelecting = browser.selectionMode;
+    final byPath = {for (final e in browser.entries) e.path: e};
+    await MediaRouter.open(
+      context,
+      entry,
+      images: browser.entries
+          .where(MediaRouter.isImage)
+          .map((e) => e.path)
+          .toList(),
+      onActions: (p) => _showContextMenu(byPath[p] ?? entry),
+      isSelected: browser.selectedPaths.contains,
+      onToggleSelect: (p) {
+        final e = byPath[p];
+        if (e == null) return;
+        if (!browser.selectionMode) browser.enterSelection();
+        browser.toggleSelect(e);
+      },
+    );
+    // Ticked and unticked again → leave the list as it was.
+    if (!wasSelecting && browser.selectedPaths.isEmpty) {
+      browser.clearSelection();
     }
   }
 
@@ -263,6 +292,14 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
                   },
                 ),
               ListTile(
+                leading: const Icon(Icons.share),
+                title: Text(l10n(context).share),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  showShareSheet(context, [entry.path]);
+                },
+              ),
+              ListTile(
                 leading: const Icon(Icons.drive_file_rename_outline),
                 title: Text(l10n(context).rename),
                 onTap: () {
@@ -432,12 +469,25 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
         icon: const Icon(Icons.close),
         onPressed: browser.clearSelection,
       ),
-      title: Text(l10n(context).selectedCount(browser.selectedPaths.length)),
+      // Only the number: "2 selected" doesn't fit beside the actions.
+      titleSpacing: 0,
+      title: Text(
+        '${browser.selectedPaths.length}',
+        semanticsLabel: l10n(context)
+            .selectedCount(browser.selectedPaths.length),
+      ),
       actions: [
         IconButton(
           tooltip: l10n(context).selectAll,
           icon: const Icon(Icons.select_all),
           onPressed: browser.selectAll,
+        ),
+        IconButton(
+          tooltip: l10n(context).share,
+          icon: const Icon(Icons.share),
+          onPressed: paths.isEmpty
+              ? null
+              : () => showShareSheet(context, paths),
         ),
         IconButton(
           tooltip: l10n(context).copyTo,
@@ -450,26 +500,26 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
           onPressed: () => _copyOrMove(paths, move: true),
         ),
         IconButton(
-          tooltip: l10n(context).createZip,
-          icon: const Icon(Icons.archive_outlined),
-          onPressed: () => _createZip(paths),
-        ),
-        IconButton(
-          tooltip: l10n(context).rename,
-          icon: const Icon(Icons.drive_file_rename_outline),
-          onPressed: single
-              ? () {
-                  final entry = browser.entries.firstWhere(
-                    (e) => e.path == paths.first,
-                  );
-                  _rename(entry);
-                }
-              : null,
-        ),
-        IconButton(
           tooltip: l10n(context).delete,
           icon: const Icon(Icons.delete_outline),
           onPressed: () => _delete(paths),
+        ),
+        // Less used actions live here so the bar fits a narrow phone.
+        PopupMenuButton<String>(
+          onSelected: (v) {
+            if (v == 'zip') _createZip(paths);
+            if (v == 'rename') {
+              _rename(browser.entries.firstWhere((e) => e.path == paths.first));
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(value: 'zip', child: Text(l10n(context).createZip)),
+            PopupMenuItem(
+              value: 'rename',
+              enabled: single,
+              child: Text(l10n(context).rename),
+            ),
+          ],
         ),
       ],
     );
@@ -496,9 +546,39 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
       }
     }
 
+    VoidCallback? onPreview(FileEntry e) =>
+        browser.selectionMode && MediaRouter.isMedia(e) ? () => _view(e) : null;
+
+    final large = browser.viewMode == BrowserViewMode.largeIcons;
+    final columns = switch (browser.viewMode) {
+      BrowserViewMode.detailed => 1,
+      BrowserViewMode.smallIcons => 5,
+      BrowserViewMode.largeIcons => 3,
+    };
+    final came = browser.cameFrom;
+    final controller = _scroll.controllerFor(
+      browser.listedPath,
+      layout: browser.viewMode.name,
+      focusIndex: came == null
+          ? null
+          : browser.entries.indexWhere((e) => e.path == came),
+      count: browser.entries.length,
+      columns: columns,
+      padding: columns == 1 ? 0 : AppTokens.spacingSm,
+    );
+
     switch (browser.viewMode) {
       case BrowserViewMode.detailed:
         return ListView.builder(
+          key: ValueKey('list|${browser.listedPath}'),
+          controller: controller,
+          // Equal row heights — needed to jump to a row by its index.
+          prototypeItem: FileListTile(
+            entry: browser.entries.first,
+            unit: unit,
+            selected: false,
+            selectionMode: false,
+          ),
           itemCount: browser.entries.length,
           itemBuilder: (context, i) {
             final e = browser.entries[i];
@@ -508,19 +588,22 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
               selected: browser.selectedPaths.contains(e.path),
               selectionMode: browser.selectionMode,
               highlighted: _menuTargetPath == e.path,
+              visited: came == e.path,
               onTap: () => onTap(e),
               onLongPress: () => _showContextMenu(e),
               onMenu: () => _showContextMenu(e),
+              onPreview: onPreview(e),
             );
           },
         );
       case BrowserViewMode.smallIcons:
       case BrowserViewMode.largeIcons:
-        final large = browser.viewMode == BrowserViewMode.largeIcons;
         return GridView.builder(
+          key: ValueKey('${browser.viewMode.name}|${browser.listedPath}'),
+          controller: controller,
           padding: const EdgeInsets.all(AppTokens.spacingSm),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: large ? 3 : 5,
+            crossAxisCount: columns,
             childAspectRatio: large ? 0.75 : 0.9,
           ),
           itemCount: browser.entries.length,
@@ -533,8 +616,10 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
               selected: browser.selectedPaths.contains(e.path),
               selectionMode: browser.selectionMode,
               highlighted: _menuTargetPath == e.path,
+              visited: came == e.path,
               onTap: () => onTap(e),
               onLongPress: () => _showContextMenu(e),
+              onPreview: onPreview(e),
             );
           },
         );

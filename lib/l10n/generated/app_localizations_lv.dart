@@ -847,7 +847,7 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get appCachesNote =>
-      'Pieskaries lietotnei, lai atvērtu tās iestatījumus un iztīrītu tikai to.';
+      'Atzīmē tīrāmās lietotnes vai iztīri visu uzreiz.';
 
   @override
   String get junkFiles => 'Nevajadzīgi faili';
@@ -919,4 +919,133 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get pcOtherDevicesCode =>
       'Šī adrese/kods ir no \"Citas ierīces\". Savam datoram izmanto Nova Transfer → Savienojums; papildu ierīcēm — Nova → Citas ierīces.';
+
+  @override
+  String get receiveFolder => 'Saņemto failu mape';
+
+  @override
+  String get receiveFolderDefault => 'Download/Nova (noklusējums)';
+
+  @override
+  String get share => 'Dalīties';
+
+  @override
+  String get shareApps => 'Sūtīt caur lietotni';
+
+  @override
+  String get shareAppsNote => 'WhatsApp, e-pasts, Quick Share u.c.';
+
+  @override
+  String get shareBluetoothNote => 'Uz tuvumā esošu ierīci';
+
+  @override
+  String get shareSave => 'Saglabāt kopiju';
+
+  @override
+  String get shareSaveNote => 'Telefonā, SD kartē vai Google diskā';
+
+  @override
+  String get shareToPc => 'Sūtīt uz manu datoru';
+
+  @override
+  String get shareToPcNote => 'Savienots';
+
+  @override
+  String get shareToPcOffline => 'Šobrīd nav savienots — atver Nova Transfer';
+
+  @override
+  String get shareToPcFailed =>
+      'Neizdevās nosūtīt. Pārbaudi, vai Nova Transfer ir atvērts un ir tajā pašā Wi-Fi.';
+
+  @override
+  String get shareUpdatePc =>
+      'Lai saņemtu failus šādi, datorā atjaunini Nova Transfer.';
+
+  @override
+  String get shareSending => 'Sūta uz datoru…';
+
+  @override
+  String get shareZipping => 'Sagatavo mapi (ZIP)…';
+
+  @override
+  String get shareNoBluetooth =>
+      'Šis telefons nevar nosūtīt šos failus caur Bluetooth.';
+
+  @override
+  String shareSaved(int count) {
+    return 'Saglabāts: $count';
+  }
+
+  @override
+  String shareSentToPc(int count) {
+    return 'Nosūtīts uz datoru: $count';
+  }
+
+  @override
+  String shareFailed(String error) {
+    return 'Neizdevās dalīties: $error';
+  }
+
+  @override
+  String get preview => 'Priekšskatīt';
+
+  @override
+  String get analyzer => 'Vietas analizators';
+
+  @override
+  String usedOf(String used, String total) {
+    return 'Aizņemts $used no $total';
+  }
+
+  @override
+  String get partApps => 'Lietotnes';
+
+  @override
+  String get partAppData => 'Lietotņu dati';
+
+  @override
+  String get partCache => 'Lietotņu kešatmiņa';
+
+  @override
+  String get partSystem => 'Sistēma un pārējais';
+
+  @override
+  String get partRestWithApps => 'Lietotnes, sistēma un pārējais';
+
+  @override
+  String get largestFolders => 'Lielākās mapes';
+
+  @override
+  String cleanCache(String size) {
+    return 'Tīrīt kešatmiņu ($size)';
+  }
+
+  @override
+  String get chooseApps => 'Izvēlēties lietotnes';
+
+  @override
+  String clearPickedCaches(int count, String size) {
+    return 'Tīrīt kešatmiņu: $count lietotnes ($size)';
+  }
+
+  @override
+  String get clearOneHowTo =>
+      'Android atvērs šīs lietotnes lapu: pieskaries Krātuve → Notīrīt kešatmiņu un ej atpakaļ. Nova turpinās ar nākamo lietotni.\n\nNespied “Notīrīt krātuvi/datus” — tas izdzēš visus lietotnes datus.';
+
+  @override
+  String cacheFreed(String size) {
+    return 'Atbrīvoti $size';
+  }
+
+  @override
+  String get deleteJunkFiles => 'Dzēst nevajadzīgos failus';
+
+  @override
+  String get skip => 'Izlaist';
+
+  @override
+  String get stop => 'Beigt';
+
+  @override
+  String get open => 'Atvērt';
 }

@@ -17,11 +17,14 @@ import '../../file_manager/application/file_browser_controller.dart';
 import '../../file_manager/data/file_operations.dart';
 import '../../file_manager/presentation/widgets/browser_dialogs.dart';
 import '../../recycle_bin/application/recycle_bin_controller.dart';
+import '../../file_manager/presentation/widgets/entry_tile.dart';
+import '../../media/media_router.dart';
+import '../../share/share_sheet.dart';
 
 /// A scanned file (path, size, modified ms).
 typedef ScanFile = (String path, int size, int mtime);
 
-const _cats = [
+const categoryIds = [
   'images',
   'videos',
   'audio',
@@ -101,8 +104,8 @@ const _largeBytes = 100 * 1024 * 1024;
 
 /// Walks [root] (hidden folders and Android/ skipped) and sorts every
 /// file into a category; files ≥ 100 MB also land in "large".
-Map<String, List<ScanFile>> _scan(String root) {
-  final out = {for (final c in _cats) c: <ScanFile>[]};
+Map<String, List<ScanFile>> scanCategories(String root) {
+  final out = {for (final c in categoryIds) c: <ScanFile>[]};
   final stack = [Directory(root)];
   while (stack.isNotEmpty) {
     final dir = stack.removeLast();
@@ -157,7 +160,7 @@ String catLabel(AppLocalizations tr, String c) => switch (c) {
   _ => tr.catOther,
 };
 
-IconData _catIcon(String c) => switch (c) {
+IconData catIcon(String c) => switch (c) {
   'images' => Icons.image_outlined,
   'videos' => Icons.movie_outlined,
   'audio' => Icons.music_note_outlined,
@@ -168,7 +171,7 @@ IconData _catIcon(String c) => switch (c) {
   _ => Icons.insert_drive_file_outlined,
 };
 
-Color _catColor(String c) => switch (c) {
+Color catColor(String c) => switch (c) {
   'images' => Colors.teal,
   'videos' => Colors.deepPurple,
   'audio' => Colors.orange,
@@ -201,7 +204,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     await context.read<FileBrowserController>().ensureInitialized();
     if (!mounted) return;
     final root = primaryRoot(context);
-    final d = await Isolate.run(() => _scan(root));
+    final d = await Isolate.run(() => scanCategories(root));
     if (mounted) setState(() => _data = d);
   }
 
@@ -239,7 +242,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
               children: [
-                for (final c in _cats)
+                for (final c in categoryIds)
                   Card(
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
@@ -260,9 +263,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             CircleAvatar(
-                              backgroundColor: _catColor(c)
+                              backgroundColor: catColor(c)
                                   .withValues(alpha: 0.15),
-                              child: Icon(_catIcon(c), color: _catColor(c)),
+                              child: Icon(catIcon(c), color: catColor(c)),
                             ),
                             const Spacer(),
                             Text(
@@ -331,6 +334,29 @@ class _CategoryFilesScreenState extends State<CategoryFilesScreen> {
     size: f.$2,
     modified: DateTime.fromMillisecondsSinceEpoch(f.$3),
   );
+
+  void _toggle(String p) =>
+      setState(() => _sel.contains(p) ? _sel.remove(p) : _sel.add(p));
+
+  /// Built-in viewer when there is one (photos can be swiped and ticked),
+  /// otherwise another app.
+  Future<void> _view(ScanFile f) async {
+    final e = _entry(f);
+    if (!MediaRouter.canHandle(e)) {
+      await context.read<StoragePlatform>().openFile(f.$1);
+      return;
+    }
+    await MediaRouter.open(
+      context,
+      e,
+      images: [
+        for (final x in _sorted)
+          if (MediaRouter.isImage(_entry(x))) x.$1,
+      ],
+      isSelected: _sel.contains,
+      onToggleSelect: _toggle,
+    );
+  }
 
   Future<void> _delete() async {
     final tr = l10n(context);
@@ -447,6 +473,13 @@ class _CategoryFilesScreenState extends State<CategoryFilesScreen> {
                   children: [
                     Expanded(child: Text(tr.selectedCount(_sel.length))),
                     IconButton(
+                      tooltip: tr.share,
+                      icon: const Icon(Icons.share),
+                      onPressed: _busy
+                          ? null
+                          : () => showShareSheet(context, _sel.toList()),
+                    ),
+                    IconButton(
                       tooltip: tr.move,
                       icon: const Icon(Icons.drive_file_move_outlined),
                       onPressed: _busy ? null : _move,
@@ -488,21 +521,20 @@ class _CategoryFilesScreenState extends State<CategoryFilesScreen> {
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         isThreeLine: true,
-                        trailing: Checkbox(
-                          value: picked,
-                          onChanged: (_) => setState(
-                            () => picked ? _sel.remove(f.$1) : _sel.add(f.$1),
-                          ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_sel.isNotEmpty &&
+                                MediaRouter.isMedia(_entry(f)))
+                              PreviewButton(onPressed: () => _view(f)),
+                            Checkbox(
+                              value: picked,
+                              onChanged: (_) => _toggle(f.$1),
+                            ),
+                          ],
                         ),
-                        onTap: () => _sel.isNotEmpty
-                            ? setState(
-                                () =>
-                                    picked ? _sel.remove(f.$1) : _sel.add(f.$1),
-                              )
-                            : context.read<StoragePlatform>().openFile(f.$1),
-                        onLongPress: () => setState(
-                          () => picked ? _sel.remove(f.$1) : _sel.add(f.$1),
-                        ),
+                        onTap: () => _sel.isNotEmpty ? _toggle(f.$1) : _view(f),
+                        onLongPress: () => _toggle(f.$1),
                       );
                     },
                   ),

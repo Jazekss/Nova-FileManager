@@ -8,6 +8,8 @@ import '../../../core/settings/settings_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/utils/l10n_ext.dart';
+import '../../file_manager/application/file_browser_controller.dart';
+import '../../file_manager/presentation/widgets/browser_dialogs.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -93,6 +95,33 @@ class SettingsScreen extends StatelessWidget {
             subtitle: Text(tr.showHiddenSubtitle),
             value: settings.showHidden,
             onChanged: settings.setShowHidden,
+          ),
+          ListTile(
+            leading: const Icon(Icons.download_for_offline_outlined),
+            title: Text(tr.receiveFolder),
+            subtitle: Text(settings.receiveDir ?? tr.receiveFolderDefault),
+            trailing: settings.receiveDir == null
+                ? const Icon(Icons.chevron_right)
+                : IconButton(
+                    tooltip: tr.receiveFolderDefault,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => settings.setReceiveDir(null),
+                  ),
+            onTap: () async {
+              final browser = context.read<FileBrowserController>();
+              await browser.ensureInitialized();
+              if (!context.mounted) return;
+              final dir = await showFolderPickerDialog(
+                context,
+                volumes: browser.volumes,
+                initialPath:
+                    settings.receiveDir ??
+                    (browser.volumes.isEmpty
+                        ? '/storage/emulated/0'
+                        : browser.volumes.first.path),
+              );
+              if (dir != null) settings.setReceiveDir(dir);
+            },
           ),
           SwitchListTile(
             title: Text(tr.shareThumbs),

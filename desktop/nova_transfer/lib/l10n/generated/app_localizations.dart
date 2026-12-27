@@ -741,6 +741,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Double-click a tab to rename the device'**
   String get pickTab;
+
+  /// No description provided for @downloadFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Received files folder'**
+  String get downloadFolder;
+
+  /// No description provided for @askEveryTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask every time'**
+  String get askEveryTime;
+
+  /// No description provided for @installOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Install APK on phone'**
+  String get installOnPhone;
+
+  /// No description provided for @installPhoneOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is not connected — open Nova on the phone first.'**
+  String get installPhoneOffline;
+
+  /// No description provided for @installSent.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sent — confirm the install on the phone.'**
+  String installSent(String name);
+
+  /// No description provided for @installFetched.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone received {name}'**
+  String installFetched(String name);
+
+  /// No description provided for @receivedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Received from phone: {path}'**
+  String receivedFile(String path);
+
+  /// No description provided for @showInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get showInFolder;
 }
 
 class _AppLocalizationsDelegate

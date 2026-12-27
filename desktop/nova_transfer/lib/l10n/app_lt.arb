@@ -106,5 +106,15 @@
   "copy": "Kopijuoti",
   "copied": "Nukopijuota",
   "codeOnce": "Kodas veikia vieną kartą ir po naudojimo pasikeičia.",
-  "pickTab": "Dukart spustelėkite skirtuką, kad pervadintumėte"
+  "pickTab": "Dukart spustelėkite skirtuką, kad pervadintumėte",
+
+  "downloadFolder": "Gautų failų aplankas",
+  "askEveryTime": "Klausti kiekvieną kartą",
+  "installOnPhone": "Įdiegti APK telefone",
+  "installPhoneOffline": "Telefonas neprijungtas — pirmiausia atidarykite Nova telefone.",
+  "installSent": "{name} išsiųsta — patvirtinkite diegimą telefone.",
+  "installFetched": "Telefonas gavo {name}",
+
+  "receivedFile": "Gauta iš telefono: {path}",
+  "showInFolder": "Rodyti aplanke"
 }

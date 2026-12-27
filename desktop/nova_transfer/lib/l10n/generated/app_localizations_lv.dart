@@ -348,4 +348,35 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get pickTab => 'Dubultklikšķis uz cilnes — pārsaukt ierīci';
+
+  @override
+  String get downloadFolder => 'Saņemto failu mape';
+
+  @override
+  String get askEveryTime => 'Jautāt katru reizi';
+
+  @override
+  String get installOnPhone => 'Uzstādīt APK telefonā';
+
+  @override
+  String get installPhoneOffline =>
+      'Telefons nav savienots — vispirms atver Nova telefonā.';
+
+  @override
+  String installSent(String name) {
+    return '$name nosūtīts — apstiprini instalēšanu telefonā.';
+  }
+
+  @override
+  String installFetched(String name) {
+    return 'Telefons saņēma $name';
+  }
+
+  @override
+  String receivedFile(String path) {
+    return 'Saņemts no telefona: $path';
+  }
+
+  @override
+  String get showInFolder => 'Rādīt mapē';
 }

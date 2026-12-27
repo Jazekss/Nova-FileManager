@@ -26,7 +26,7 @@ import 'settings.dart';
 
 const _coffeeUrl = 'https://www.buymeacoffee.com/jazeks';
 const _devUrl = 'https://jkdizains.lv';
-const _appVersion = '1.2.0';
+const _appVersion = '1.4.0';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -310,6 +310,35 @@ class _DesktopHomeState extends State<DesktopHome> {
     _poll = Timer.periodic(const Duration(seconds: 4), (_) => _checkPhone());
     _checkFirewall();
     _server.thumbProvider = desktopThumb;
+    _server.onPushFetched = (name) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr(context).installFetched(name))));
+    };
+    // "Share → My computer" on the phone: the folder from Settings, or
+    // Downloads\\Nova when "ask every time" is set (nobody may be at the
+    // PC to answer a dialog).
+    _server.receiveDir = () {
+      final d = context.read<DesktopSettings>().downloadDir;
+      if (d != null && Directory(d).existsSync()) return d;
+      final home =
+          Platform.environment['USERPROFILE'] ?? Directory.systemTemp.path;
+      return '$home\\Downloads\\Nova';
+    };
+    _server.onReceived = (path) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(tr(context).receivedFile(path)),
+          duration: const Duration(seconds: 8),
+          action: SnackBarAction(
+            label: tr(context).showInFolder,
+            onPressed: () => Process.run('explorer.exe', ['/select,', path]),
+          ),
+        ),
+      );
+    };
     _server.onCodeChanged = () {
       if (mounted) setState(() {});
     };
@@ -553,9 +582,7 @@ class _DesktopHomeState extends State<DesktopHome> {
   Future<void> _downloadPhoneFile(_RemoteEntry f) async {
     try {
       if (!mounted) return;
-      final dir = await FilePickerPlatform.instance.getDirectoryPath(
-        dialogTitle: tr(context).download,
-      );
+      final dir = await pickDownloadDir(context, tr(context).download);
       if (dir == null) return;
       await _phoneDownloadTo(f, dir);
       if (!mounted) return;
@@ -570,9 +597,7 @@ class _DesktopHomeState extends State<DesktopHome> {
   /// Downloads every selected phone file into one picked folder.
   Future<void> _downloadSelected() async {
     if (!mounted) return;
-    final dir = await FilePickerPlatform.instance.getDirectoryPath(
-      dialogTitle: tr(context).download,
-    );
+    final dir = await pickDownloadDir(context, tr(context).download);
     if (dir == null) return;
     var ok = 0;
     for (final p in _sel.toList()) {
@@ -1027,6 +1052,29 @@ class _DesktopHomeState extends State<DesktopHome> {
 
   /// "APK with QR" — pick an .apk, then show a QR with an http:// link.
   /// The phone's camera/browser downloads it into Download/.
+  /// "Install on phone": pick an .apk, queue it; the phone fetches it on
+  /// its next heartbeat (sealed stream) and shows Android's install
+  /// confirmation.
+  Future<void> _installOnPhone() async {
+    final t = tr(context);
+    if (_phoneState != _PhoneState.online) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t.installPhoneOffline)));
+      return;
+    }
+    final res = await FilePickerPlatform.instance.pickFiles(
+      dialogTitle: t.chooseApk,
+      type: FileType.custom,
+      allowedExtensions: ['apk'],
+    );
+    final path = res.isEmpty ? null : res.first.path;
+    if (path == null || !mounted) return;
+    _server.pushApk(path);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(t.installSent(path.split('\\').last))),
+    );
+  }
+
   void _showApkQrDialog() {
     showDialog<void>(
       context: context,
@@ -1189,6 +1237,35 @@ class _DesktopHomeState extends State<DesktopHome> {
                   selected: {settings.themeMode},
                   onSelectionChanged: (s) => settings.setTheme(s.first),
                 ),
+                const SizedBox(height: 8),
+                Text(tr(context).downloadFolder),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        settings.downloadDir ?? tr(context).askEveryTime,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () async {
+                        final d = await FilePickerPlatform.instance
+                            .getDirectoryPath(
+                              dialogTitle: tr(context).downloadFolder,
+                            );
+                        if (d != null) settings.setDownloadDir(d);
+                      },
+                      child: Text(tr(context).chooseFolder),
+                    ),
+                    if (settings.downloadDir != null)
+                      IconButton(
+                        tooltip: tr(context).askEveryTime,
+                        icon: const Icon(Icons.close, size: 16),
+                        onPressed: () => settings.setDownloadDir(null),
+                      ),
+                  ],
+                ),
                 SwitchListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
@@ -1270,6 +1347,7 @@ class _DesktopHomeState extends State<DesktopHome> {
               if (v == 'connection') _showConnectionDialog();
               if (v == 'devices') _showDevices();
               if (v == 'apk') _showApkQrDialog();
+              if (v == 'install') _installOnPhone();
               if (v == 'settings') _showSettings();
               if (v == 'coffee') launchUrl(Uri.parse(_coffeeUrl));
             },
@@ -1488,7 +1566,8 @@ class _Header extends StatelessWidget {
             itemBuilder: (context) => [
               item('connection', Icons.qr_code_2, t.connection),
               item('devices', Icons.devices_other, t.otherDevices),
-              item('apk', Icons.android, t.shareApk),
+              item('install', Icons.install_mobile, t.installOnPhone),
+              item('apk', Icons.qr_code_2, t.shareApk),
               item('settings', Icons.tune, t.settings),
               const PopupMenuDivider(),
               item('coffee', Icons.coffee_outlined, t.buyCoffee),

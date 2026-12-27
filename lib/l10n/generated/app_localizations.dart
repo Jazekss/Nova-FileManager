@@ -1645,7 +1645,7 @@ abstract class AppLocalizations {
   /// No description provided for @appCachesNote.
   ///
   /// In en, this message translates to:
-  /// **'Tap an app to open its settings and clear only that app.'**
+  /// **'Tick the apps to clean, or clear everything at once.'**
   String get appCachesNote;
 
   /// No description provided for @junkFiles.
@@ -1767,6 +1767,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That address/code belongs to \"Other devices\". For your own PC use Nova Transfer → Connection; for extra devices use Nova → Other devices.'**
   String get pcOtherDevicesCode;
+
+  /// No description provided for @receiveFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Received files folder'**
+  String get receiveFolder;
+
+  /// No description provided for @receiveFolderDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Download/Nova (default)'**
+  String get receiveFolderDefault;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @shareApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Send with an app'**
+  String get shareApps;
+
+  /// No description provided for @shareAppsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp, e-mail, Quick Share and others'**
+  String get shareAppsNote;
+
+  /// No description provided for @shareBluetoothNote.
+  ///
+  /// In en, this message translates to:
+  /// **'To a nearby device'**
+  String get shareBluetoothNote;
+
+  /// No description provided for @shareSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get shareSave;
+
+  /// No description provided for @shareSaveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone, SD card or Google Drive'**
+  String get shareSaveNote;
+
+  /// No description provided for @shareToPc.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to my computer'**
+  String get shareToPc;
+
+  /// No description provided for @shareToPcNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get shareToPcNote;
+
+  /// No description provided for @shareToPcOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected right now — open Nova Transfer'**
+  String get shareToPcOffline;
+
+  /// No description provided for @shareToPcFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send. Check that Nova Transfer is open and on the same Wi-Fi.'**
+  String get shareToPcFailed;
+
+  /// No description provided for @shareUpdatePc.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Nova Transfer on the computer to receive files this way.'**
+  String get shareUpdatePc;
+
+  /// No description provided for @shareSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to the computer…'**
+  String get shareSending;
+
+  /// No description provided for @shareZipping.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the folder (ZIP)…'**
+  String get shareZipping;
+
+  /// No description provided for @shareNoBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can’t send these files over Bluetooth.'**
+  String get shareNoBluetooth;
+
+  /// No description provided for @shareSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {count}'**
+  String shareSaved(int count);
+
+  /// No description provided for @shareSentToPc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the computer: {count}'**
+  String shareSentToPc(int count);
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share: {error}'**
+  String shareFailed(String error);
+
+  /// No description provided for @preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get preview;
+
+  /// No description provided for @analyzer.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage analyzer'**
+  String get analyzer;
+
+  /// No description provided for @usedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} used of {total}'**
+  String usedOf(String used, String total);
+
+  /// No description provided for @partApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get partApps;
+
+  /// No description provided for @partAppData.
+  ///
+  /// In en, this message translates to:
+  /// **'App data'**
+  String get partAppData;
+
+  /// No description provided for @partCache.
+  ///
+  /// In en, this message translates to:
+  /// **'App cache'**
+  String get partCache;
+
+  /// No description provided for @partSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System and other'**
+  String get partSystem;
+
+  /// No description provided for @partRestWithApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps, system and other'**
+  String get partRestWithApps;
+
+  /// No description provided for @largestFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest folders'**
+  String get largestFolders;
+
+  /// No description provided for @cleanCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean cache ({size})'**
+  String cleanCache(String size);
+
+  /// No description provided for @chooseApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose apps'**
+  String get chooseApps;
+
+  /// No description provided for @clearPickedCaches.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cache: {count} apps ({size})'**
+  String clearPickedCaches(int count, String size);
+
+  /// No description provided for @clearOneHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Android opens this app’s page: tap Storage → Clear cache, then go back. Nova continues with the next app.\n\nDo not tap “Clear storage/data” — that erases the app’s data.'**
+  String get clearOneHowTo;
+
+  /// No description provided for @cacheFreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Freed {size}'**
+  String cacheFreed(String size);
+
+  /// No description provided for @deleteJunkFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete unneeded files'**
+  String get deleteJunkFiles;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
+  /// No description provided for @open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get open;
 }
 
 class _AppLocalizationsDelegate

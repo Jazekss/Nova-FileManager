@@ -850,7 +850,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get appCachesNote =>
-      'Bakstelėkite programą, kad atidarytumėte jos nustatymus ir išvalytumėte tik ją.';
+      'Pažymėkite valomas programas arba išvalykite viską iš karto.';
 
   @override
   String get junkFiles => 'Nereikalingi failai';
@@ -922,4 +922,134 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get pcOtherDevicesCode =>
       'Šis adresas/kodas yra iš „Kiti įrenginiai“. Savo kompiuteriui naudokite Nova Transfer → Ryšys.';
+
+  @override
+  String get receiveFolder => 'Gautų failų aplankas';
+
+  @override
+  String get receiveFolderDefault => 'Download/Nova (numatytasis)';
+
+  @override
+  String get share => 'Bendrinti';
+
+  @override
+  String get shareApps => 'Siųsti per programą';
+
+  @override
+  String get shareAppsNote => 'WhatsApp, el. paštas, Quick Share ir kt.';
+
+  @override
+  String get shareBluetoothNote => 'Į netoliese esantį įrenginį';
+
+  @override
+  String get shareSave => 'Išsaugoti kopiją';
+
+  @override
+  String get shareSaveNote => 'Telefone, SD kortelėje arba „Google“ diske';
+
+  @override
+  String get shareToPc => 'Siųsti į mano kompiuterį';
+
+  @override
+  String get shareToPcNote => 'Prijungtas';
+
+  @override
+  String get shareToPcOffline =>
+      'Šiuo metu neprijungtas — atidarykite Nova Transfer';
+
+  @override
+  String get shareToPcFailed =>
+      'Nepavyko išsiųsti. Patikrinkite, ar Nova Transfer atidaryta ir tame pačiame Wi-Fi.';
+
+  @override
+  String get shareUpdatePc =>
+      'Kad taip gautumėte failus, kompiuteryje atnaujinkite Nova Transfer.';
+
+  @override
+  String get shareSending => 'Siunčiama į kompiuterį…';
+
+  @override
+  String get shareZipping => 'Ruošiamas aplankas (ZIP)…';
+
+  @override
+  String get shareNoBluetooth =>
+      'Šis telefonas negali siųsti šių failų per Bluetooth.';
+
+  @override
+  String shareSaved(int count) {
+    return 'Išsaugota: $count';
+  }
+
+  @override
+  String shareSentToPc(int count) {
+    return 'Išsiųsta į kompiuterį: $count';
+  }
+
+  @override
+  String shareFailed(String error) {
+    return 'Nepavyko bendrinti: $error';
+  }
+
+  @override
+  String get preview => 'Peržiūrėti';
+
+  @override
+  String get analyzer => 'Vietos analizatorius';
+
+  @override
+  String usedOf(String used, String total) {
+    return 'Užimta $used iš $total';
+  }
+
+  @override
+  String get partApps => 'Programos';
+
+  @override
+  String get partAppData => 'Programų duomenys';
+
+  @override
+  String get partCache => 'Programų talpykla';
+
+  @override
+  String get partSystem => 'Sistema ir kita';
+
+  @override
+  String get partRestWithApps => 'Programos, sistema ir kita';
+
+  @override
+  String get largestFolders => 'Didžiausi aplankai';
+
+  @override
+  String cleanCache(String size) {
+    return 'Valyti talpyklą ($size)';
+  }
+
+  @override
+  String get chooseApps => 'Pasirinkti programas';
+
+  @override
+  String clearPickedCaches(int count, String size) {
+    return 'Valyti talpyklą: $count programos ($size)';
+  }
+
+  @override
+  String get clearOneHowTo =>
+      'Android atvers šios programos puslapį: palieskite Saugykla → Valyti talpyklą ir grįžkite. Nova tęs su kita programa.\n\nNespauskite „Valyti saugyklą / duomenis“ — tai ištrins programos duomenis.';
+
+  @override
+  String cacheFreed(String size) {
+    return 'Atlaisvinta $size';
+  }
+
+  @override
+  String get deleteJunkFiles => 'Ištrinti nereikalingus failus';
+
+  @override
+  String get skip => 'Praleisti';
+
+  @override
+  String get stop => 'Baigti';
+
+  @override
+  String get open => 'Atidaryti';
 }

@@ -51,10 +51,14 @@ class _MainShellState extends State<MainShell> {
   }
 
   /// Back button order: sub-screens (pushed routes pop themselves),
-  /// Files tab goes up a folder, other tabs return to Home, and Home
+  /// Files tab leaves selection mode, then goes up a folder, other tabs return to Home, and Home
   /// asks for a second press within 2 s before the app exits.
   void _onBack() {
     final browser = context.read<FileBrowserController>();
+    if (_tab == 1 && browser.selectionMode) {
+      browser.clearSelection();
+      return;
+    }
     if (_tab == 1 && browser.canGoUp) {
       browser.goUp();
       return;

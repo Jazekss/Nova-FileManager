@@ -348,4 +348,35 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pickTab => 'Двойной щелчок по вкладке — переименовать';
+
+  @override
+  String get downloadFolder => 'Папка для полученных файлов';
+
+  @override
+  String get askEveryTime => 'Спрашивать каждый раз';
+
+  @override
+  String get installOnPhone => 'Установить APK на телефон';
+
+  @override
+  String get installPhoneOffline =>
+      'Телефон не подключён — сначала откройте Nova на телефоне.';
+
+  @override
+  String installSent(String name) {
+    return '$name отправлен — подтвердите установку на телефоне.';
+  }
+
+  @override
+  String installFetched(String name) {
+    return 'Телефон получил $name';
+  }
+
+  @override
+  String receivedFile(String path) {
+    return 'Получено с телефона: $path';
+  }
+
+  @override
+  String get showInFolder => 'Показать в папке';
 }

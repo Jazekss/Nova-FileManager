@@ -8,7 +8,10 @@ import 'package:image/image.dart' as img;
 import 'package:nova_link/nova_link.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import 'package:provider/provider.dart';
+
 import 'l10n/generated/app_localizations.dart';
+import 'settings.dart';
 
 AppLocalizations _t(BuildContext c) => AppLocalizations.of(c)!;
 
@@ -139,6 +142,14 @@ Widget badgedThumb(String name, Widget image, double size) {
       ),
     ],
   );
+}
+
+/// The folder for received files from Settings, or ask when none is set
+/// (or it no longer exists).
+Future<String?> pickDownloadDir(BuildContext context, String title) async {
+  final d = context.read<DesktopSettings>().downloadDir;
+  if (d != null && Directory(d).existsSync()) return d;
+  return FilePickerPlatform.instance.getDirectoryPath(dialogTitle: title);
 }
 
 void _copy(BuildContext context, String text) {
@@ -562,9 +573,7 @@ class _PeerPanelState extends State<PeerPanel> {
 
   Future<void> _download(MeshEntry e) async {
     final t = _t(context);
-    final dir = await FilePickerPlatform.instance.getDirectoryPath(
-      dialogTitle: t.download,
-    );
+    final dir = await pickDownloadDir(context, t.download);
     if (dir == null) return;
     try {
       final bytes = await widget.node.download(widget.peer, e.path);

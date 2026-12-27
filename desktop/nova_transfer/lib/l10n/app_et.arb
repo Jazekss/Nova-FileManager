@@ -106,5 +106,15 @@
   "copy": "Kopeeri",
   "copied": "Kopeeritud",
   "codeOnce": "Kood kehtib ühe korra ja muutub pärast kasutamist.",
-  "pickTab": "Topeltklõps sakil nimetab seadme ümber"
+  "pickTab": "Topeltklõps sakil nimetab seadme ümber",
+
+  "downloadFolder": "Vastuvõetud failide kaust",
+  "askEveryTime": "Küsi iga kord",
+  "installOnPhone": "Paigalda APK telefoni",
+  "installPhoneOffline": "Telefon pole ühendatud — ava esmalt telefonis Nova.",
+  "installSent": "{name} saadetud — kinnita paigaldus telefonis.",
+  "installFetched": "Telefon sai {name}",
+
+  "receivedFile": "Telefonist saadud: {path}",
+  "showInFolder": "Näita kaustas"
 }

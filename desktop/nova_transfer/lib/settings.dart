@@ -15,6 +15,7 @@ class DesktopSettings extends ChangeNotifier {
   static const _keyPhoneUrl = 'phoneUrl';
   static const _keyManagePhone = 'managePhone';
   static const _keyPhoneSort = 'phoneSort';
+  static const _keyDownloadDir = 'downloadDir';
   static const _keyScopes = 'folderScopes';
 
   ThemeMode themeMode = ThemeMode.system;
@@ -73,6 +74,21 @@ class DesktopSettings extends ChangeNotifier {
   /// dir: asc|desc. Default newest first.
   String phoneSort = 'date_desc';
 
+  /// Where files received from the phone / other devices are saved.
+  /// null → ask every time.
+  String? downloadDir;
+
+  Future<void> setDownloadDir(String? dir) async {
+    downloadDir = dir;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    if (dir == null) {
+      await p.remove(_keyDownloadDir);
+    } else {
+      await p.setString(_keyDownloadDir, dir);
+    }
+  }
+
   String get phoneSortField => phoneSort.split('_').first;
   bool get phoneSortAsc => phoneSort.endsWith('_asc');
 
@@ -98,6 +114,7 @@ class DesktopSettings extends ChangeNotifier {
     viewMode = p.getString(_keyViewMode) ?? 'small';
     phoneUrl = p.getString(_keyPhoneUrl);
     managePhone = p.getBool(_keyManagePhone) ?? true;
+    downloadDir = p.getString(_keyDownloadDir);
     try {
       folderScopes = (jsonDecode(p.getString(_keyScopes) ?? '{}') as Map)
           .cast<String, String>();

@@ -11,6 +11,7 @@ import '../../../core/utils/format.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../recycle_bin/application/recycle_bin_controller.dart';
 import '../../recycle_bin/presentation/recycle_bin_screen.dart';
+import '../../analyzer/presentation/analyzer_screen.dart';
 import '../../apps/presentation/apps_screen.dart';
 import '../../categories/presentation/categories_screen.dart';
 import '../../devices/presentation/other_devices_screen.dart';
@@ -108,6 +109,12 @@ class _HomeScreenState extends State<HomeScreen> {
               stats: _stats,
               unit: unit,
               loading: _loading,
+              onAnalyze: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      AnalyzerScreen(onOpenFolder: widget.onOpenFolder),
+                ),
+              ),
             ),
             const SizedBox(height: AppTokens.spacingMd),
             // Order: Installed apps, Files, PC share, Other devices,
@@ -198,12 +205,14 @@ class _StorageCard extends StatelessWidget {
     required this.stats,
     required this.unit,
     required this.loading,
+    required this.onAnalyze,
   });
 
   final List<StorageVolume> volumes;
   final Map<String, StorageStats> stats;
   final SizeUnit unit;
   final bool loading;
+  final VoidCallback onAnalyze;
 
   @override
   Widget build(BuildContext context) {
@@ -238,6 +247,15 @@ class _StorageCard extends StatelessWidget {
                   ],
                 ],
               ),
+            const SizedBox(height: AppTokens.spacingSm),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.tonalIcon(
+                icon: const Icon(Icons.donut_small_outlined, size: 18),
+                label: Text(l10n(context).analyzer),
+                onPressed: onAnalyze,
+              ),
+            ),
           ],
         ),
       ),

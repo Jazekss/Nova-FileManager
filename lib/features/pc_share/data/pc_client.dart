@@ -218,8 +218,26 @@ class PcClient {
     try {
       final data = jsonDecode(utf8.decode(res));
       if (data is Map && data['unpair'] == true) return false;
+      final inst = data is Map ? data['install'] : null;
+      pendingInstall = inst is Map ? inst.cast<String, dynamic>() : null;
     } catch (_) {}
     return true;
+  }
+
+  /// APK the PC queued via "Install on phone" ({id, name, size}).
+  Map<String, dynamic>? pendingInstall;
+
+  /// Streams the queued APK [id] into [out].
+  Future<void> fetchPush(String id, File out) async {
+    final params = {'nonce': LanCrypto.nonce(), 'id': id};
+    final uri = Uri.parse('$baseUrl/api/push')
+        .replace(queryParameters: _signed('GET', '/api/push', params));
+    final res = await LanStream.get(uri, timeout: _timeout);
+    if (res.statusCode != 200) {
+      await res.stream.drain<void>();
+      throw 'HTTP ${res.statusCode}';
+    }
+    await LanStream.toFile(token!, res, out);
   }
 
   Future<void> unpair() async {
@@ -384,6 +402,45 @@ class PcClient {
     return out;
   }
 
+  /// Throws [SendToPcUnsupported] when the PC's Nova Transfer is too old
+  /// for [send]. Asked up front: a refusal in the middle of a large body
+  /// just breaks the connection. Also settles clock skew before [send].
+  Future<void> ensureCanSend() async {
+    final b = await _get('/api/info');
+    if (b == null) throw 'decrypt_failed';
+    final v = (jsonDecode(utf8.decode(b)) as Map)['version'];
+    if (v is! num || v < 4) throw const SendToPcUnsupported();
+  }
+
+  /// Sends a file to the PC's received-files folder: sealed 256 KB
+  /// frames, so a large video never has to fit in memory. [onBytes]
+  /// gets the bytes handed to the network so far.
+  Future<void> send(File file, {void Function(int sent)? onBytes}) async {
+    final params = {
+      'nonce': LanCrypto.nonce(),
+      'name': file.path.substring(file.path.lastIndexOf('/') + 1),
+    };
+    final uri = Uri.parse('$baseUrl/api/send')
+        .replace(queryParameters: _signed('POST', '/api/send', params));
+    final http = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+    try {
+      final req = await http.postUrl(uri);
+      var sent = 0;
+      await req.addStream(
+        LanStream.sealFile(token!, file).map((c) {
+          sent += c.length;
+          onBytes?.call(sent);
+          return c;
+        }),
+      );
+      final res = await req.close().timeout(const Duration(minutes: 2));
+      await res.drain<void>();
+      if (res.statusCode != 200) throw 'HTTP ${res.statusCode}';
+    } finally {
+      http.close(force: true);
+    }
+  }
+
   /// Uploads a local file into PC folder [destDir] (sealed multipart).
   Future<void> upload(String localPath, String destDir) async {
     final file = File(localPath);
@@ -418,6 +475,11 @@ class PcClient {
     await res.drain<void>();
     if (res.statusCode != 200) throw 'HTTP ${res.statusCode}';
   }
+}
+
+/// The paired PC runs an older Nova Transfer without /api/send.
+class SendToPcUnsupported implements Exception {
+  const SendToPcUnsupported();
 }
 
 class PcEntry {

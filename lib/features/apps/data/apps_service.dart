@@ -28,9 +28,9 @@ class AppInfo {
   final DateTime? updated;
 
   /// Full footprint when Usage access is granted, else the APK size.
-  int get totalBytes => appBytes == null
-      ? apkBytes
-      : appBytes! + (dataBytes ?? 0) + (cacheBytes ?? 0);
+  /// Android's dataBytes already includes the cache.
+  int get totalBytes =>
+      appBytes == null ? apkBytes : appBytes! + (dataBytes ?? 0);
 
   static AppInfo fromMap(Map<dynamic, dynamic> m) {
     DateTime? ts(Object? v) =>
@@ -49,6 +49,9 @@ class AppInfo {
     );
   }
 }
+
+/// Storage used by all apps together (system apps included).
+typedef AppTotals = ({int appBytes, int dataBytes, int cacheBytes});
 
 /// A file or folder the cleaner may delete.
 class JunkItem {
@@ -78,8 +81,21 @@ class AppsService {
   static Future<void> openUsageAccess() =>
       _ch.invokeMethod<bool>('appsOpenUsageAccess');
 
-  static Future<List<AppInfo>> list() async {
-    final r = await _ch.invokeMethod<List<dynamic>>('appsList') ?? [];
+  /// null when Usage access is not granted.
+  static Future<AppTotals?> totals() async {
+    final m = await _ch.invokeMapMethod<String, int>('appsTotals');
+    if (m == null) return null;
+    return (
+      appBytes: m['app'] ?? 0,
+      dataBytes: m['data'] ?? 0,
+      cacheBytes: m['cache'] ?? 0,
+    );
+  }
+
+  static Future<List<AppInfo>> list({bool system = false}) async {
+    final r =
+        await _ch.invokeMethod<List<dynamic>>('appsList', {'system': system}) ??
+        [];
     return r.map((e) => AppInfo.fromMap(e as Map)).toList();
   }
 

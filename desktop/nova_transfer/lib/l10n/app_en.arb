@@ -109,5 +109,18 @@
   "copy": "Copy",
   "copied": "Copied",
   "codeOnce": "The code works once and changes after use.",
-  "pickTab": "Double-click a tab to rename the device"
+  "pickTab": "Double-click a tab to rename the device",
+
+  "downloadFolder": "Received files folder",
+  "askEveryTime": "Ask every time",
+  "installOnPhone": "Install APK on phone",
+  "installPhoneOffline": "Your phone is not connected — open Nova on the phone first.",
+  "installSent": "{name} sent — confirm the install on the phone.",
+  "@installSent": {"placeholders": {"name": {"type": "String"}}},
+  "installFetched": "Phone received {name}",
+  "@installFetched": {"placeholders": {"name": {"type": "String"}}},
+
+  "receivedFile": "Received from phone: {path}",
+  "@receivedFile": {"placeholders": {"path": {"type": "String"}}},
+  "showInFolder": "Show in folder"
 }

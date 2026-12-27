@@ -348,4 +348,35 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pickTab => 'Doppelklick auf einen Tab benennt das Gerät um';
+
+  @override
+  String get downloadFolder => 'Ordner für empfangene Dateien';
+
+  @override
+  String get askEveryTime => 'Jedes Mal fragen';
+
+  @override
+  String get installOnPhone => 'APK auf dem Telefon installieren';
+
+  @override
+  String get installPhoneOffline =>
+      'Telefon nicht verbunden – öffne zuerst Nova auf dem Telefon.';
+
+  @override
+  String installSent(String name) {
+    return '$name gesendet – Installation am Telefon bestätigen.';
+  }
+
+  @override
+  String installFetched(String name) {
+    return 'Telefon hat $name empfangen';
+  }
+
+  @override
+  String receivedFile(String path) {
+    return 'Vom Telefon empfangen: $path';
+  }
+
+  @override
+  String get showInFolder => 'Im Ordner anzeigen';
 }

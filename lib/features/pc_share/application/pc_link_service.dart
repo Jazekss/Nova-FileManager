@@ -1,11 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:nova_link/nova_link.dart' show SafePath;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../transfer/data/wifi_share_server.dart';
 import '../data/pc_client.dart';
+
+export '../data/pc_client.dart' show SendToPcUnsupported;
 
 enum PcLinkStatus { unpaired, connecting, online, offline, rejected }
 
@@ -29,7 +33,15 @@ class PcLinkService extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Where PC uploads into the phone share land — the screen updates it
   /// from the real primary volume once known.
-  String uploadDir = '/storage/emulated/0/Download/Nova';
+  String _uploadDir = '/storage/emulated/0/Download/Nova';
+  String get uploadDir => _uploadDir;
+
+  /// Settings → "Received files folder"; applies to a running share
+  /// server too.
+  set uploadDir(String dir) {
+    _uploadDir = dir;
+    _share?.uploadDir = Directory(dir);
+  }
 
   Timer? _timer;
   bool _busy = false;
@@ -116,11 +128,69 @@ class PcLinkService extends ChangeNotifier with WidgetsBindingObserver {
         return;
       }
       _set(PcLinkStatus.online);
+      final inst = client.pendingInstall;
+      if (inst != null) unawaited(_installFromPc(inst));
     } catch (_) {
       _set(PcLinkStatus.offline);
     } finally {
       _busy = false;
     }
+  }
+
+  static const _native = MethodChannel('dev.nova.nova_file_manager/storage');
+  final Set<String> _installing = {};
+
+  /// "Install on phone" from Nova Transfer: fetch the APK (sealed
+  /// stream) into the cache and hand it to Android's installer, which
+  /// asks the user to confirm.
+  Future<void> _installFromPc(Map<String, dynamic> inst) async {
+    final id = '${inst['id'] ?? ''}';
+    if (id.isEmpty || !_installing.add(id)) return;
+    try {
+      final name =
+          SafePath.safeFileName('${inst['name'] ?? 'app.apk'}') ?? 'app.apk';
+      final dir = await Directory('${Directory.systemTemp.path}/nova_apk')
+          .create(recursive: true);
+      final out = File('${dir.path}/$name');
+      await client.fetchPush(id, out);
+      installing = name;
+      notifyListeners();
+      await _native.invokeMethod<String>('installApk', {'path': out.path});
+    } catch (_) {
+      _installing.remove(id);
+    }
+  }
+
+  /// Name of the APK the PC just sent (screens may show it).
+  String? installing;
+
+  /// "Share → My computer": sends [paths] one after another into the
+  /// PC's received-files folder. Returns how many were sent; throws on
+  /// the first failure.
+  Future<int> sendFiles(
+    List<String> paths, {
+    void Function(double)? onProgress,
+  }) async {
+    // The stored address may be stale — find the PC before streaming.
+    if (status != PcLinkStatus.online &&
+        await client.reconnect() != PcReach.ok) {
+      throw StateError('offline');
+    }
+    await client.ensureCanSend();
+    final files = paths.map(File.new).toList();
+    final sizes = [for (final f in files) await f.length()];
+    final total = sizes.fold<int>(0, (a, b) => a + b);
+    var done = 0;
+    for (var i = 0; i < files.length; i++) {
+      await client.send(
+        files[i],
+        onBytes: (n) => onProgress?.call(
+          total == 0 ? 1 : ((done + n) / total).clamp(0.0, 1.0),
+        ),
+      );
+      done += sizes[i];
+    }
+    return files.length;
   }
 
   /// Pairs with a scanned/typed link. Returns null or an error code.

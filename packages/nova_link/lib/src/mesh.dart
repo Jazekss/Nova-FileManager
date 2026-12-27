@@ -542,7 +542,7 @@ class MeshNode {
         try {
           udp.send(utf8.encode('NOVA_MESH!|$port|$tags'), dg.address, dg.port);
         } catch (_) {}
-      });
+      }, onError: (_) {});
     } catch (_) {}
   }
 
@@ -567,7 +567,7 @@ class MeshNode {
           final p = byTag[t];
           if (p != null) found[p.id] = (dg.address.address, port);
         }
-      });
+      }, onError: (_) {});
       final probe = utf8.encode('NOVA_MESH?|$nonce');
       final targets = await LanAddr.broadcastTargets();
       for (var i = 0; i < 3; i++) {

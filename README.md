@@ -23,6 +23,19 @@ Get the latest Android APK and the Windows installer from
 - `NovaTransfer_…_windows-setup.exe` — Windows 10/11 companion (also
   allows Nova Transfer through Windows Firewall)
 
+## What's new in 1.4
+
+- **Share** files with apps, over Bluetooth, to Google Drive or straight
+  to your paired PC.
+- **Storage analyzer** and cache cleaning for all or chosen apps.
+- **Preview while selecting**, tick photos in the viewer, and Back returns
+  to the same place in the list.
+- **Install an APK on the phone** from the PC.
+
+[All release notes](https://github.com/Jazekss/Nova-FileManager/releases)
+
+<p align="center"><img src="docs/screenshots/analyzer.png" width="260" alt="Storage analyzer"></p>
+
 ## Features
 
 ### Nova File Manager (Android)
@@ -30,12 +43,16 @@ Get the latest Android APK and the Windows installer from
 - **Storage dashboard** — used/free space for internal storage and SD card;
   Home lists Installed apps, Files, PC share, Other devices, Vault and
   Recycle bin.
+- **Storage analyzer** — what takes up space: apps, app data, app cache,
+  every file category, the system and your largest folders.
+- **Share** — other apps, Bluetooth, save a copy (phone, SD card, Google
+  Drive) or the paired PC; folders are zipped first.
 - **Installed apps** — your apps with version, size and last-used time;
   tick several to uninstall one after another (each confirmed). Folders
   the removed apps leave in your storage are found and offered for
   deletion.
 - **Cleaner** — app cache sizes, one-tap "clear all app caches" (Android
-  11+, system-confirmed), and unneeded files: thumbnail caches, cache and
+  11+, system-confirmed) or a guided run through the apps you tick, and unneeded files: thumbnail caches, cache and
   temp folders, logs, empty folders, leftovers of uninstalled apps.
   Nothing is deleted without asking.
 - **Files by category** — images, videos, audio, documents, archives,
@@ -79,10 +96,14 @@ Get the latest Android APK and the Windows installer from
   and fixes it with one click.
 - **Two-pane window** — PC folders shared *to* the phone on the left,
   files shared *from* the phone on the right (with refresh + download).
+- **Install APK on phone** — pick an `.apk` on the PC, confirm the install
+  on the phone.
+- **Receives shared files** — the phone's Share menu can send any file to
+  the PC's received-files folder.
 - **Share APK via QR** — pick an `.apk`, show a QR; the phone's camera
   downloads it straight into `Download/`.
 - **Optional remote thumbnails** — image/video/APK previews over the LAN
-  (toggle in Settings; off by default as it slows listing).
+  (toggle in Settings).
 
 ### Other devices (phones ↔ phones ↔ PCs)
 

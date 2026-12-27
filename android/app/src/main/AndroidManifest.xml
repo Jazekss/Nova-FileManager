@@ -15,6 +15,8 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <!-- Apps screen: system uninstall dialog for user-picked apps -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Installing APKs (opened in Nova or sent from Nova Transfer) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Apps screen: sizes + last-used time ("Usage access", user-granted) -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
@@ -61,6 +63,9 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+            <receiver
+            android:name=".InstallResultReceiver"
+            android:exported="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

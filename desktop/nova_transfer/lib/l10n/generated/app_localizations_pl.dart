@@ -348,4 +348,35 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get pickTab => 'Kliknij dwukrotnie kartę, aby zmienić nazwę';
+
+  @override
+  String get downloadFolder => 'Folder odebranych plików';
+
+  @override
+  String get askEveryTime => 'Pytaj za każdym razem';
+
+  @override
+  String get installOnPhone => 'Zainstaluj APK na telefonie';
+
+  @override
+  String get installPhoneOffline =>
+      'Telefon nie jest połączony — najpierw otwórz Nova na telefonie.';
+
+  @override
+  String installSent(String name) {
+    return '$name wysłano — potwierdź instalację na telefonie.';
+  }
+
+  @override
+  String installFetched(String name) {
+    return 'Telefon odebrał $name';
+  }
+
+  @override
+  String receivedFile(String path) {
+    return 'Odebrano z telefonu: $path';
+  }
+
+  @override
+  String get showInFolder => 'Pokaż w folderze';
 }

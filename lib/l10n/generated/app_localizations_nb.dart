@@ -846,7 +846,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get appCachesNote =>
-      'Trykk på en app for å åpne innstillingene og tømme bare den.';
+      'Merk av appene som skal tømmes, eller tøm alt på én gang.';
 
   @override
   String get junkFiles => 'Unødvendige filer';
@@ -918,4 +918,133 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get pcOtherDevicesCode =>
       'Denne adressen/koden hører til «Andre enheter». For din egen PC: Nova Transfer → Tilkobling.';
+
+  @override
+  String get receiveFolder => 'Mappe for mottatte filer';
+
+  @override
+  String get receiveFolderDefault => 'Download/Nova (standard)';
+
+  @override
+  String get share => 'Del';
+
+  @override
+  String get shareApps => 'Send med en app';
+
+  @override
+  String get shareAppsNote => 'WhatsApp, e-post, Quick Share m.m.';
+
+  @override
+  String get shareBluetoothNote => 'Til en enhet i nærheten';
+
+  @override
+  String get shareSave => 'Lagre en kopi';
+
+  @override
+  String get shareSaveNote => 'Telefon, SD-kort eller Google Disk';
+
+  @override
+  String get shareToPc => 'Send til datamaskinen min';
+
+  @override
+  String get shareToPcNote => 'Tilkoblet';
+
+  @override
+  String get shareToPcOffline => 'Ikke tilkoblet nå — åpne Nova Transfer';
+
+  @override
+  String get shareToPcFailed =>
+      'Kunne ikke sende. Sjekk at Nova Transfer er åpen og på samme Wi-Fi.';
+
+  @override
+  String get shareUpdatePc =>
+      'Oppdater Nova Transfer på datamaskinen for å motta filer slik.';
+
+  @override
+  String get shareSending => 'Sender til datamaskinen…';
+
+  @override
+  String get shareZipping => 'Klargjør mappen (ZIP)…';
+
+  @override
+  String get shareNoBluetooth =>
+      'Denne telefonen kan ikke sende disse filene via Bluetooth.';
+
+  @override
+  String shareSaved(int count) {
+    return 'Lagret: $count';
+  }
+
+  @override
+  String shareSentToPc(int count) {
+    return 'Sendt til datamaskinen: $count';
+  }
+
+  @override
+  String shareFailed(String error) {
+    return 'Kunne ikke dele: $error';
+  }
+
+  @override
+  String get preview => 'Forhåndsvis';
+
+  @override
+  String get analyzer => 'Lagringsanalyse';
+
+  @override
+  String usedOf(String used, String total) {
+    return '$used brukt av $total';
+  }
+
+  @override
+  String get partApps => 'Apper';
+
+  @override
+  String get partAppData => 'Appdata';
+
+  @override
+  String get partCache => 'Hurtigbuffer';
+
+  @override
+  String get partSystem => 'System og annet';
+
+  @override
+  String get partRestWithApps => 'Apper, system og annet';
+
+  @override
+  String get largestFolders => 'Største mapper';
+
+  @override
+  String cleanCache(String size) {
+    return 'Tøm hurtigbuffer ($size)';
+  }
+
+  @override
+  String get chooseApps => 'Velg apper';
+
+  @override
+  String clearPickedCaches(int count, String size) {
+    return 'Tøm hurtigbuffer: $count apper ($size)';
+  }
+
+  @override
+  String get clearOneHowTo =>
+      'Android åpner siden til appen: trykk Lagring → Tøm buffer, og gå tilbake. Nova fortsetter med neste app.\n\nIkke trykk «Slett lagring/data» — det sletter appens data.';
+
+  @override
+  String cacheFreed(String size) {
+    return 'Frigjort $size';
+  }
+
+  @override
+  String get deleteJunkFiles => 'Slett unødvendige filer';
+
+  @override
+  String get skip => 'Hopp over';
+
+  @override
+  String get stop => 'Stopp';
+
+  @override
+  String get open => 'Åpne';
 }
